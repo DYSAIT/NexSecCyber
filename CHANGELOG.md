@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.4.1] - 2026-12-30
+- fix(dashboard): recarrega apos login para evitar tela de carregamento (78069f2)
+- docs: atualiza CHANGELOG v0.4.0 (a18a6f3)
+
 ## [v0.4.0] - 2026-12-30
 - docs: documenta seguranca e operacao (785ec5d)
 - chore(security): hardening de ZAP, containers, env e CI (8b3be01)
