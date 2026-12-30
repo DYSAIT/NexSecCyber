@@ -92,7 +92,7 @@ Achados podem vir de `findings.json` (schema em `docs/findings.schema.json`) ou 
 ├── scripts/            changelog.sh usado pelo workflow de release
 ├── templates/projeto/  template inicial de relatório, correções e findings.json
 ├── workers/            evidências por alvo (gitignored)
-├── .github/workflows/  release por tag + sync de develop com main
+├── .github/workflows/  release por tag
 ├── .opencode/commands/ comando de IA /release
 ├── Dockerfile          imagem Kali com ferramentas de pentest
 ├── docker-compose.yml  serviços tools, zap e dashboard
@@ -110,7 +110,7 @@ cd dashboard/web && npm ci && npm run build
 
 ## Releases
 
-Versionamento semântico `vMAJOR.MINOR.PATCH`. Use `/release` no OpenCode (ou crie a tag anotada em `main` manualmente). O push da tag `v*.*.*` atualiza o `CHANGELOG.md`, sincroniza `develop` com `main` e publica a GitHub Release.
+Versionamento semântico `vMAJOR.MINOR.PATCH`. Use `/release` no OpenCode (ou crie a tag anotada em `main` manualmente). O push da tag `v*.*.*` atualiza o `CHANGELOG.md` na `main` e publica a GitHub Release (não altera `develop`).
 
 Detalhes em [docs/RELEASES.md](docs/RELEASES.md) e histórico em [CHANGELOG.md](CHANGELOG.md).
 

@@ -26,16 +26,6 @@ jobs:
             git commit -m "docs: atualiza CHANGELOG $GITHUB_REF_NAME"
             git push origin HEAD:main
           fi
-      - name: Sincronizar develop com main
-        run: |
-          git fetch origin
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -B develop origin/develop
-          if ! git merge --ff-only origin/main; then
-            git merge --no-ff origin/main -m "Merge branch 'main' into develop"
-          fi
-          git push origin develop
       - name: Criar GitHub Release
         run: |
           title="$(git tag -l --format='%(subject)' "$GITHUB_REF_NAME")"
