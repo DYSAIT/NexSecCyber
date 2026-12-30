@@ -511,7 +511,7 @@ export default function App() {
     return <div className="empty">Carregando…</div>;
   }
   if (!authed) {
-    return <Login onLogin={() => setAuthed(true)} />;
+    return <Login onLogin={() => window.location.reload()} />;
   }
   if (!data) {
     return <div className="empty">Carregando…</div>;
