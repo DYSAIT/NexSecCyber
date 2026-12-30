@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.2.0] - 2026-12-30
+- feat(dashboard): migra para backend Go + frontend React (c8ce296)
+- docs: arquiva avaliações externas do projeto (c53317a)
+- docs: atualiza CHANGELOG v0.1.5 (438e948)
+- docs: atualiza CHANGELOG v0.1.4 (aa0ae3d)
+
 ## [v0.1.5] - 2026-12-30
 - Ajusta destaque dos achados e ordena por severidade no dashboard (59e5d9f)
 - docs: adiciona checklist de pentest PHP legado (daf0793)
