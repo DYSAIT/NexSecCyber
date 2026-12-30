@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.3.0] - 2026-12-30
+- feat: adiciona ferramentas extras de seguranca e feedback de build no start.sh (2a52e9c)
+- docs: atualiza CHANGELOG v0.2.2 (2a90962)
+
 ## [v0.2.2] - 2026-12-30
 - docs(readme): enxuga documentação e mantém apenas o essencial (d067b58)
 - ci(release): sincroniza develop com main após release (afdb444)
