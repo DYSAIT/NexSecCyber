@@ -18,5 +18,5 @@ Prepare uma release do NexSecCyber.
    - comando exato que será executado.
    Peça confirmação explícita.
 5. Após confirmação, crie a tag anotada apontando para `main`:
-   `git tag -a vX.Y.Z main -m "Release vX.Y.Z — <resumo>" -m "## Mudanças\n- ..."`
+   `git tag -a vX.Y.Z main --cleanup=verbatim -m "Release vX.Y.Z — <resumo>" -m "## Mudanças\n- ..."`
 6. Não execute `git push`. Informe o comando manual `git push origin main vX.Y.Z`.

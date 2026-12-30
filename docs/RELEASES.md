@@ -7,7 +7,7 @@ No OpenCode, use o comando de IA `/release` (`.opencode/commands/release.md`): e
 Criar manualmente:
 
 ```bash
-git tag -a v0.2.0 main -m "Release v0.2.0 — <resumo das implementações>" -m "## Mudanças
+git tag -a v0.2.0 main --cleanup=verbatim -m "Release v0.2.0 — <resumo das implementações>" -m "## Mudanças
 - <assunto> (<hash>)"
 git push origin main v0.2.0
 ```
