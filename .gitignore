@@ -1,2 +1,5 @@
 workers/
 .env
+dashboard/*.db
+dashboard/*.db-journal
+dashboard/__pycache__/

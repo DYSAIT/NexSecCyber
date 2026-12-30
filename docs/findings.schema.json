@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "findings.schema.json",
+  "title": "workers/<projeto>/findings.json",
+  "description": "Achados de pentest por projeto. Array de objetos; {\"findings\": [...]} também é aceito.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["title", "severity"],
+    "additionalProperties": false,
+    "properties": {
+      "title": { "type": "string", "minLength": 1 },
+      "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+      "status": { "enum": ["open", "closed", "re-opened", "risk-accepted"], "default": "open" },
+      "cwe": { "type": ["string", "null"], "pattern": "^CWE-[0-9]+$" },
+      "cvss": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },
+      "description": { "type": "string", "default": "" },
+      "resolution": { "type": ["string", "null"] },
+      "status_note": { "type": ["string", "null"] },
+      "evidence": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 },
+        "description": "Relpaths dentro de workers/<projeto>/",
+        "default": []
+      }
+    }
+  }
+}

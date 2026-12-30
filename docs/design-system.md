@@ -1,0 +1,80 @@
+# Design System — Pentest Dashboard
+
+Interface dark full screen (`100vw × 100vh`), CSS vanilla sem dependências, em `dashboard/index.html`. Adaptação do layout modular W. ao fluxo `workers/` (vulnerabilidades/evidências).
+
+## Tokens visuais
+
+| Categoria | Variável CSS | Valor | Uso |
+|---|---|---|---|
+| Fundo da app | `--bg` | `#0a0f14` | Fundo geral |
+| Superfície janela | `--window` | `#12171d` | Container principal |
+| Superfície painel | `--panel` | `#1a2028` | Cartões |
+| Superfície recessed | `--panel2` | `#141a21` | Inputs, listas, cards internos |
+| Linha/borda | `--line` | `#26303b` | Divisões sutis, bordas 1px |
+| Texto principal | `--txt` | `#e8eef5` | Títulos, corpo |
+| Texto secundário | `--muted` | `#8b98a8` | Metadados, eixos, labels |
+| Destaque | `--accent` / `--accent2` | `#35b6d6` / `#5fd6f2` | Ativo, links, foco |
+| Crítico | `--critical` | `#ff5c5c` | Severidade |
+| Alto | `--high` | `#ff9f43` | Severidade |
+| Médio | `--medium` | `#ffd93d` | Severidade |
+| Baixo | `--low` | `#4da3ff` | Severidade |
+| Info | `--info` | `#8b98a8` | Severidade |
+| Resolvido | `--ok` | `#6fdd8b` | Status `closed`, dot auto-sync |
+| Risco aceito | `--purple` | `#c39bff` | Status `risk-accepted` |
+
+Tipografia: `system-ui`; KPIs `.big` 24–30px bold, donut 16px bold, título de card 14px 600, título de gráfico compacto 11px, labels 10–11px uppercase.
+
+Raio: cartões `16px`, cards internos `12–14px`, inputs/botões `10px`, badges/chips `999px`.
+
+Elevação: contraste tonal, sem sombras agressivas; ativo por borda `--accent` e fundo `#1d2833`.
+
+## Layout
+
+- **Rail esquerdo** (`64px`, `#0d1218`): logo `W.`, ícones (visão geral, vulnerabilidades/arquivos, sync).
+- **Topbar** (3 colunas): busca à esquerda; seletor de worker centralizado e destacado (`#project`, borda `--accent`, fundo `#122531`); status/categoria/auto-sync à direita. `≤900px` empilha.
+- **Overview** (`#overview.overview-layout`): 2 colunas no desktop (`minmax(0,1fr) 260px`):
+  - **Principal** (`overview-main`): card **Vulnerabilidades/Arquivos** esticando até o rodapé da viewport; lista, detalhe e aba Arquivos rolam internamente (`overflow:auto`).
+  - **Lateral** (`charts-side`, 260px, mesma altura do grid, `space-between`, scroll interno se necessário): **Resumo** compacto (número + “vulnerabilidades abertas” + severidades em 5 mini-cols), **Arquivos** (total + chips de tipos), **Severidade**, **Progresso** e **Atividade** (recolhível por botão de ícone; aberta por padrão).
+- **Gráficos**: discretos (`.chartcard`: fundo `#151b22`, título menor/cinza); donut 72px; spark da Atividade próprio em `viewBox 260×90` / 88px de altura (sem esticar).
+- **Responsividade**:
+  - `≤1100px`: overview vira 1 coluna, scroll normal da página, lateral desce em 3 colunas.
+  - `≤1050px`: lista e detalhe empilham (`list` com `max-height:420px`).
+  - `≤900px`: topbar empilha.
+  - `≤700px`: lateral dos gráficos vira 1 coluna.
+  - `≤820px`: rail oculto, página rola normal (`body overflow:auto`).
+  - `≤1080px`: rail `56px`.
+
+## Componentes
+
+- **Resumo**: abertos (`open` + `re-opened`) + texto curto; strip de severidades clicável (5 mini-cards, filtro).
+- **Arquivos**: total de evidências + chips dos 6 tipos mais comuns (`text 48`, `json 17`...) + chip `+N tipos` com tooltip.
+- **Donut Chart**: `conic-gradient` CSS + miolo `::after`; centro só com número/percentual (label no título do card: `Severidade 4 vulnerabilidade(s)`, `Progresso 0% resolvido`).
+- **Activity Chart**: SVG inline 260×90, gridlines tracejadas, linha `--accent2`, área com gradiente, pontos e datas a cada 2 dias; dados de `mtime` das últimas 10 dias; botão chevron alterna `hidden`/`aria-expanded`.
+- **Vulnerability Card** (`.finding`): borda esquerda pela severidade, badges severidade/status, título branco 14px, metadados em pills (projeto, CWE, CVSS, evidências, nota); selecionado com borda/box-shadow de destaque.
+- **Detail Panel** (`.detail`): ~60% da largura (`0.8fr / 1.2fr`), card com borda esquerda na cor da severidade, badges maiores, título 18px, metadados em chips (`dmeta`), seções com divisória, descrição em `<pre>` (line-height 1.7, max-height 420px), resolução em caixa verde; status (`open`, `closed`, `re-opened`, `risk-accepted`) + nota; evidências agrupadas.
+- **File Groups** (`.filegroup`): `<details>` por categoria (`Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>`, `Relatórios`); estado aberto/fechado mantido em `groupOpen`; no detalhe começam abertos; nome do arquivo destacado, pasta em cinza, tipo/tamanho à direita.
+- **File Modal** (`#fileModal`): `80vw × 80vh`; clique em evidência abre preview interno: Markdown renderizado (títulos/listas/código/tabelas), JSON/JSONL indentado, texto/log em `<pre>` escuro, imagem/PDF em viewer próprio, vazio/erro com mensagem; “Abrir em nova aba”, `Fechar`, Esc e clique fora; Ctrl/Cmd/clique mantém nova aba. Conteúdo HTML de evidência é tratado como texto (escapado), sem executar scripts.
+- **Tabs**: `Vulnerabilidades` / `Arquivos`; na aba Arquivos aparece o filtro `Todas as categorias`.
+- **Badges**: severidade (`b-critical` etc.) e status (`b-open` âmbar, `b-re-opened` laranja, `b-closed` verde, `b-risk-accepted` roxo).
+- **Pill live**: dot verde + `auto-sync HH:MM:SS`.
+
+## Interações
+
+- Busca global + filtro de worker (`#project`) + status + categoria (arquivos) + severidade (chips) combinam em `renderOverview`/`renderContent`.
+- Troca de status via `POST /api/findings/<id>/status` com nota; recarrega forçado (`load(true)`).
+- `POST /api/sync` no rail; backend sincroniza `workers/` a cada 2s; UI consulta `/api/data` a cada 3s e só re-renderiza se o JSON mudar (`LAST_RAW`), preservando grupos abertos.
+- Evidências abertas no modal interno via `/file?project=...&path=...` (modal busca texto para formatar).
+- Terminologia visível: “Vulnerabilidades”; nomes internos/API mantêm `findings`.
+
+## Acessibilidade
+
+- Modal com `role="dialog"`, `aria-modal`, fecha com Esc/botão/fundo.
+- Botão da Atividade com `aria-expanded`/`title`; selects com `aria-label` quando necessário.
+- Contraste: `--txt` sobre `--panel` ok; `--muted` é discreto por design — não reduzir mais o tom.
+- Sem imagens/fontes externas; funciona offline no container `python:3.12-alpine`.
+
+## Arquivos
+
+- UI: `dashboard/index.html`
+- API/estado: `dashboard/app.py`, `dashboard/workers_db.py` (SQLite)
+- Uso: `docs/dashboard.md`

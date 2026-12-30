@@ -23,67 +23,20 @@ services:
       - "host.docker.internal:host-gateway"
     networks: [pentest]
 
-  # Faraday dashboard (community) - http://127.0.0.1:5985
-  db:
-    image: postgres:12.7-alpine
-    restart: always
+  # Dashboard local (SQLite) - http://127.0.0.1:8787
+  dashboard:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    working_dir: /app
+    command: ["python3", "-u", "app.py", "--host", "0.0.0.0", "--port", "8787", "--workers", "/work/workers", "--db", "/data/workers.db"]
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=faraday
+      - PYTHONDONTWRITEBYTECODE=1
     volumes:
-      - faraday_db:/var/lib/postgresql/data:rw
-    networks: [pentest]
-
-  redis:
-    image: redis:8.4-alpine
-    restart: always
-    networks: [pentest]
-
-  faraday-server:
-    image: faradaysec/faraday:latest
-    restart: always
-    entrypoint: "/entrypoint.sh"
-    environment: &faraday-env
-      - PGSQL_USER=postgres
-      - PGSQL_PASSWD=postgres
-      - PGSQL_HOST=db
-      - PGSQL_DBNAME=faraday
-      - REDIS_SERVER=redis
-    volumes:
-      - faraday_data:/home/faraday/.faraday:rw
-    depends_on: [db, redis]
+      - ./dashboard:/app:ro
+      - ./workers:/work/workers:ro
+      - dashboard_data:/data
     ports:
-      - "127.0.0.1:5985:5985"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5985/_api/config"]
-      interval: 20s
-      timeout: 5s
-      retries: 10
-    networks: [pentest]
-
-  faraday-worker:
-    image: faradaysec/faraday:latest
-    restart: always
-    command: ["faraday-worker"]
-    environment: *faraday-env
-    volumes:
-      - faraday_data:/home/faraday/.faraday:rw
-    depends_on:
-      faraday-server:
-        condition: service_healthy
-    networks: [pentest]
-
-  faraday-beat:
-    image: faradaysec/faraday:latest
-    restart: always
-    command: ["faraday-beat"]
-    environment: *faraday-env
-    volumes:
-      - faraday_data:/home/faraday/.faraday:rw
-    depends_on:
-      faraday-server:
-        condition: service_healthy
+      - "127.0.0.1:8787:8787"
     networks: [pentest]
 
 networks:
@@ -91,5 +44,4 @@ networks:
     name: pentest
 
 volumes:
-  faraday_data:
-  faraday_db:
+  dashboard_data:

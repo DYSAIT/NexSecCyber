@@ -3,6 +3,8 @@
 ```bash
 # inicia ZAP e abre o shell no container (lê TARGET do .env)
 # cria a pasta de evidências em workers/<host-do-alvo> e exporta EVIDENCE_DIR
+# padrão de pastas: docs/evidencias.md (evidence/<ferramenta>/)
+# template inicial: templates/projeto/ (copiado automaticamente)
 ./start.sh
 
 # shell interativo avulso
