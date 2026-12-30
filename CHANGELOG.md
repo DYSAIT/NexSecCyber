@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.1.3] - 2026-12-30
+- docs: documenta fluxo de autorizacao, portas, rede e solucao de problemas (274cdef)
+- docs: atualiza CHANGELOG v0.1.2 (92bdb8e)
+- docs: atualiza CHANGELOG v0.1.1 (01b1505)
+
 ## [v0.1.2] - 2026-12-30
 - docs: reformula README com layout padrao de software (b28a9fc)
 - fix: preserva cabecalho markdown na mensagem da tag (2f413d7)
