@@ -2,19 +2,15 @@
 
 Versionamento semântico: `vMAJOR.MINOR.PATCH`.
 
-No OpenCode, use o comando de IA `/release` (`.opencode/commands/release.md`): ele recomenda a próxima versão com base nos commits desde a última tag, gera as notas no padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) (`Added`/`Changed`/`Fixed`/`Removed`/`Security`), mostra o preview e cria a tag anotada em `main` com título `vX.Y.Z`.
+No OpenCode, use o comando de IA `/release` (`.opencode/commands/release.md`): ele recomenda a próxima versão com base nos commits desde a última tag, gera as notas no padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) (`Added`/`Changed`/`Fixed`/`Removed`/`Security`), mostra o preview e cria a tag anotada em `main` com título `vX.Y.Z`. O corpo da release não repete a versão.
 
 Criar manualmente:
 
 ```bash
-git tag -a v0.3.1 main --cleanup=verbatim -m "v0.3.1" -m "## [v0.3.1] - 2026-12-30
-
-### Fixed
-- Persistência de estado da UI no dashboard (cb1ed4d)
-
-### Changed
-- Workflow de release deixa de sincronizar develop automaticamente (7e8c2b1)"
-git push origin main v0.3.1
+git tag -a v0.3.3 main --cleanup=verbatim -m "v0.3.3" -m "### Changed
+- Remove duplicidade do título nas notas da release (c26e2d9)
+- Atualiza CHANGELOG v0.3.2 (afb3cf0)"
+git push origin main v0.3.3
 ```
 
 O push da tag `v*.*.*` dispara `.github/workflows/release.yml`, que atualiza `CHANGELOG.md` na `main` (via `scripts/changelog.sh`) e cria a GitHub Release usando o título e a descrição da própria tag. O workflow não altera `develop`, evitando divergência com commits locais.

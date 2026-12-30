@@ -11,11 +11,9 @@ Prepare uma release do NexSecCyber no padrão Keep a Changelog + SemVer.
    breaking change (`!` ou `BREAKING CHANGE`) => MAJOR; `feat` => MINOR; `fix`/docs/CI/refactor => PATCH.
    Se `$ARGUMENTS` informar uma versão, use-a; caso contrário, use a recomendada.
 3. Título da release = `vX.Y.Z` (convenção de GitHub Releases).
-4. Monte as notas no padrão Keep a Changelog, agrupando por tipo e omitindo seções vazias:
+4. Monte as notas no padrão Keep a Changelog, agrupando por tipo e omitindo seções vazias. Não repita a versão no corpo (o título já é `vX.Y.Z`):
 
    ```markdown
-   ## [vX.Y.Z] - YYYY-MM-DD
-
    ### Added
    - <assunto sem prefixo de tipo> (<hash>)
 
