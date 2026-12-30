@@ -19,3 +19,18 @@ curl -x http://zap:8080 http://host.docker.internal:3000
 ```
 
 Browser na máquina host: proxy HTTP `127.0.0.1:8080`. API: `http://127.0.0.1:8080/JSON/core/view/version/`. Para o ZAP alcançar alvo no host, acesse `http://host.docker.internal:<porta>` no browser (o serviço `zap` já tem `host-gateway`).
+
+## Build da imagem `tools`
+
+```bash
+docker compose build tools
+```
+
+O `Dockerfile` separa camadas para builds rápidos:
+
+- **Ferramentas** (`nmap`, `ffuf`, `gobuster`, `wafw00f`, etc.) em uma layer própria.
+- **`seclists`** (~559 MB) isolado em outra layer — mudar a lista de ferramentas não reinstala `seclists`.
+- **Cache mounts** BuildKit em `/var/cache/apt` e `/var/lib/apt/lists` — pacotes `.deb` reutilizados entre builds.
+- `nuclei -update-templates` em layer própria.
+
+Resultado: rebuild sem mudanças ~1,5 s; adicionar/remover ferramenta não rebaixa `seclists`.
