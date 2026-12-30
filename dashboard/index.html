@@ -196,9 +196,12 @@
   .finding.selected { border-color:var(--accent); background:#16232e; box-shadow:0 0 0 1px rgba(53,182,214,.25); }
   .finding.sev-critical { border-left-color:var(--critical); } .finding.sev-high { border-left-color:var(--high); }
   .finding.sev-medium { border-left-color:var(--medium); } .finding.sev-low { border-left-color:var(--low); }
-  .finding .top { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .finding .title { font-weight:600; flex:1; min-width:160px; font-size:14px; color:#fff; line-height:1.35; }
-  .finding .meta span { background:#10161c; border:1px solid var(--line); border-radius:999px; padding:1px 7px; }
+  .finding .title { font-weight:700; font-size:15px; color:#fff; line-height:1.35; margin-bottom:6px; }
+  .finding .title .fid { color:var(--muted); font-weight:600; font-size:12px; margin-right:4px; }
+  .finding .top { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .finding .top .badge { font-size:9px; padding:1px 6px; }
+  .finding .meta { font-size:11px; color:var(--muted); opacity:.8; margin-top:5px; gap:8px; }
+  .finding .meta span { background:transparent; border:0; border-radius:0; padding:0; }
   .detail .badge { font-size:11px; padding:3px 9px; }
   .detail h2 { color:#fff; }
   .meta { color:var(--muted); font-size:12px; margin-top:4px; display:flex; gap:10px; flex-wrap:wrap; }
@@ -518,6 +521,7 @@ function renderFileGroups(files, openAll = true, scope = 'files') {
     }).join('');
 }
 const SEV = ['critical','high','medium','low','info'];
+const SEV_RANK = Object.fromEntries(SEV.map((s,i) => [s,i]));
 const SEV_LABEL = {critical:'Crítico', high:'Alto', medium:'Médio', low:'Baixo', info:'Info'};
 const SEV_COLOR = {critical:'#ff5c5c', high:'#ff9f43', medium:'#ffd93d', low:'#4da3ff', info:'#8b98a8'};
 const ST_COLOR = {open:'#ffb454', 're-opened':'#ff9f43', closed:'#6fdd8b', 'risk-accepted':'#c39bff'};
@@ -663,7 +667,8 @@ function renderSpark(files) {
 function filteredFindings() {
   const s = inScope();
   const fs = $('#status').value;
-  return s.findings.filter(f => (!fs || f.status===fs) && (!sevFilter || f.severity===sevFilter));
+  return s.findings.filter(f => (!fs || f.status===fs) && (!sevFilter || f.severity===sevFilter))
+    .sort((a,b) => (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9) || a.id - b.id);
 }
 
 function renderContent() {
@@ -686,10 +691,10 @@ function renderContent() {
   if (selected && !findings.some(f => f.id === selected)) selected = null;
   $('#findings').innerHTML = findings.map(f => `
     <article class="finding sev-${f.severity} ${selected===f.id?'selected':''}" data-id="${f.id}">
+      <div class="title"><span class="fid">#${f.id}</span> ${esc(f.title)}</div>
       <div class="top">
         <span class="badge b-${f.severity}">${f.severity}</span>
         <span class="badge b-${f.status}">${f.status}</span>
-        <span class="title">#${f.id} ${esc(f.title)}</span>
       </div>
       <div class="meta">
         <span>${esc(f.project)}</span>
