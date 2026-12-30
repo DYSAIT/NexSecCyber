@@ -23,16 +23,14 @@ services:
       - "host.docker.internal:host-gateway"
     networks: [pentest]
 
-  # Dashboard local (SQLite) - http://127.0.0.1:8787
+  # Dashboard local (Go + React + SQLite) - http://127.0.0.1:8787
   dashboard:
-    image: python:3.12-alpine
+    build:
+      context: ./dashboard
+    image: nexseccyber-dashboard:local
     restart: unless-stopped
-    working_dir: /app
-    command: ["python3", "-u", "app.py", "--host", "0.0.0.0", "--port", "8787", "--workers", "/work/workers", "--db", "/data/workers.db"]
-    environment:
-      - PYTHONDONTWRITEBYTECODE=1
+    command: ["--host", "0.0.0.0", "--port", "8787", "--workers", "/work/workers", "--db", "/data/workers.db"]
     volumes:
-      - ./dashboard:/app:ro
       - ./workers:/work/workers:ro
       - dashboard_data:/data
     ports:

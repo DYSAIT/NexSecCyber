@@ -61,7 +61,7 @@ docker run --rm hello-world && docker compose version && git --version && bash -
 
 | Requisito | Para quê | Exemplo |
 |---|---|---|
-| Python 3.12 | Rodar dashboard local e `dashboard/test_workers_db.py` sem container | `python3 dashboard/app.py` |
+| Node 24 + Go 1.27 | Rodar/buildar o dashboard (React/Vite + Go) fora do container | `cd dashboard/web && npm ci && npm run build && cd .. && go run .` |
 | [OpenCode](https://opencode.ai) (IA recomendada) | Auxilia na configuração, execução e análise dos resultados das ferramentas, além do comando `/release` | `/release` no OpenCode |
 | Modelo de IA pago ou gratuito (*free*) | Funciona com modelos pagos ou gratuitos, conforme provedor disponível no OpenCode | Configurar provedor/modelo no OpenCode (`opencode auth login` ou modelo free) |
 | `curl`/`jq` no host | Testes manuais de API fora do container | `curl -s http://127.0.0.1:8787/api/data \| jq` |
@@ -88,7 +88,7 @@ printf 'TARGET=https://seu-alvo.example\n' > .env
 ./start.sh
 ```
 
-O `start.sh` exibe o aviso legal e pergunta `Yes/No` se você possui autorização formal para testar o alvo; apenas `Yes` prossegue. Depois valida o `TARGET`, cria `workers/<host-do-alvo>/` com o template de `templates/projeto/`, sobe `zap` e `dashboard` e abre o shell interativo em `tools`.
+O `start.sh` exibe o aviso legal e pergunta `Yes/No` se você possui autorização formal para testar o alvo; apenas `Yes` prossegue. Depois valida o `TARGET`, cria `workers/<host-do-alvo>/` com o template de `templates/projeto/`, sobe `zap` e `dashboard` com `--build` (rebuilda o dashboard Go/React) e abre o shell interativo em `tools`.
 
 Acesse o dashboard em <http://127.0.0.1:8787>.
 
@@ -103,7 +103,7 @@ Acesse o dashboard em <http://127.0.0.1:8787>.
 Comandos úteis:
 
 ```bash
-docker compose up -d dashboard   # sobe só o dashboard
+docker compose up -d --build dashboard   # sobe só o dashboard (rebuilda)
 docker compose run --rm tools    # shell avulso
 docker compose build tools       # rebuild da imagem
 docker compose down              # derruba os serviços
@@ -133,13 +133,13 @@ ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh  # portas alternativas
 - Visualização interna de evidências: Markdown, JSON, código com highlighting, imagens e PDFs.
 - Interface local em `127.0.0.1:8787`, sem CDN e sem dependência de serviços externos.
 
-Detalhes em [docs/dashboard.md](docs/dashboard.md).
+Stack: Go + SQLite (com `modernc.org/sqlite`, sem CGO) e frontend React/Vite embutido no binário; container multi-stage non-root em `dashboard/Dockerfile`. Suba com `docker compose up -d --build dashboard` e valide em `http://127.0.0.1:8787` (`curl http://127.0.0.1:8787/api/data`). Detalhes, endpoints, hardening e troubleshooting em [docs/dashboard.md](docs/dashboard.md).
 
 ## Estrutura do projeto
 
 ```text
 .
-├── dashboard/          app.py, workers_db.py, index.html, assets e teste self-check
+├── dashboard/          backend Go (main.go, store.go), frontend React (web/), Dockerfile e testes
 ├── docs/               documentação de uso, serviços, dashboard, evidências e releases
 ├── scripts/            changelog.sh usado pelo workflow de release
 ├── templates/projeto/  template inicial de relatório, correções e findings.json
@@ -156,10 +156,10 @@ Detalhes em [docs/dashboard.md](docs/dashboard.md).
 
 ## Testes
 
-Self-check do banco e sync do dashboard (sem framework):
+Testes do dashboard (Go, sem framework):
 
 ```bash
-cd dashboard && python3 test_workers_db.py
+cd dashboard && go test ./...
 ```
 
 ## Releases

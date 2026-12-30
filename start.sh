@@ -34,5 +34,5 @@ echo "[AVISO] Uso autorizado declarado (confirmação Yes). Alvo: $TARGET"
 echo "Iniciando ZAP + dashboard e abrindo shell no container (TARGET=$TARGET)..."
 echo "Evidências: $PWD/workers/$SLUG (no container: $EVIDENCE_DIR)"
 echo "Dashboard: http://127.0.0.1:${DASHBOARD_PORT:-8787}"
-docker compose up -d zap dashboard
+docker compose up -d --build zap dashboard
 exec docker compose run --rm tools
