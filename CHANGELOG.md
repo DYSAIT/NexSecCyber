@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.4.3] - 2026-12-30
+- docs: atualiza documentacao de sync, seguranca e evidencias (84ee91e)
+- chore(security): fixa dependencias e endurece parser do env (a247a17)
+- fix(dashboard): corrige parsing, sync e sessoes (7ac4f28)
+- docs: atualiza CHANGELOG v0.4.2 (544fd1b)
+
 ## [v0.4.2] - 2026-12-30
 - fix(dashboard): trata erro de carregamento e remove reload pos-login (c61d280)
 - docs: atualiza CHANGELOG v0.4.1 (6394b25)
