@@ -16,8 +16,10 @@ Local (sem container):
 
 ```bash
 cd dashboard/web && npm ci && npm run build   # gera web/dist
-cd ../.. && (cd dashboard && go run .)        # http://127.0.0.1:8787 (db em dashboard/workers.db)
+cd ../.. && (cd dashboard && DASHBOARD_PASSWORD=sua-senha-forte go run .)   # http://127.0.0.1:8787 (db em dashboard/workers.db)
 ```
+
+`DASHBOARD_PASSWORD` é obrigatória; `DASHBOARD_USER` é opcional (padrão `admin`).
 
 Flags opcionais: `--host`, `--port`, `--workers`, `--db`. Buildar binário: `cd dashboard && go build -o dashboard .`.
 
@@ -26,7 +28,9 @@ Flags opcionais: `--host`, `--port`, `--workers`, `--db`. Buildar binário: `cd 
 ```bash
 docker compose ps dashboard
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8787/
-curl -s http://127.0.0.1:8787/api/data | jq '{projects: (.projects|length), findings: (.findings|length), files: (.files|length)}'   # requer jq
+curl -s -c /tmp/nexsec.cookie -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"sua-senha-forte"}' http://127.0.0.1:8787/api/login
+curl -s -b /tmp/nexsec.cookie http://127.0.0.1:8787/api/data | jq '{projects: (.projects|length), findings: (.findings|length), files: (.files|length)}'   # requer jq
 ```
 
 Resposta esperada: container `Up`, HTTP `200` e contagens coerentes com `workers/` (ex.: 2 projetos, 26 findings, 248 arquivos no estado validado em 30/12/2026).
@@ -41,6 +45,8 @@ Resposta esperada: container `Up`, HTTP `200` e contagens coerentes com `workers
   ```
   Alternativa sem apagar dados: `docker run --rm -v nexseccyber_dashboard_data:/data alpine chown -R 10001:10001 /data`.
 - `dashboard/web/dist` ausente no build local: rode `cd dashboard/web && npm ci && npm run build` antes de `go run .`/`go build`.
+- Tela de login retorna `usuário ou senha inválidos`: confira `DASHBOARD_USER`/`DASHBOARD_PASSWORD` e recrie o container após alterar o `.env` (`docker compose up -d --force-recreate dashboard`).
+- Dashboard fica em `Carregando…` após login: faça hard refresh (`Ctrl+Shift+R`) para descartar bundle antigo; confira no DevTools se `/api/data` retorna `200` (sessão válida) ou `401` (sessão expirada/container reiniciado).
 - Alterações em `dashboard/Dockerfile`, `web/` ou Go exigem rebuild: `docker compose up -d --build dashboard`. O `start.sh` executa `docker compose --progress=auto build tools dashboard` antes de subir, então sempre rebuilda dashboard e ferramentas com progresso visível.
 
 ## UI
@@ -106,6 +112,14 @@ Build do frontend (React/Vite): `cd dashboard/web && npm ci && npm run build`.
 - `POST /api/history/<id>` — `{"note":"..."}` edita a anotação do histórico
 - `DELETE /api/history/<id>` — exclui entrada do histórico
 - `GET /file?project=<p>&path=<relpath>` — abre/baixa evidência (path validado dentro de `workers/<p>`, symlinks resolvidos); textos `.hdr/.body/.txt/.log/.jsonl/.out/.err/.rc/.md/.html/.htm/.xhtml` servidos como `text/plain; charset=utf-8` (HTML nunca executa); inclui `CSP sandbox`, `nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`
+
+## Autenticação
+
+- Login com `DASHBOARD_USER` (padrão `admin`) e senha `DASHBOARD_PASSWORD` (hash PBKDF2-SHA256 em memória), sessão em cookie `HttpOnly` + `SameSite=Strict` (+ `Secure` atrás de HTTPS), TTL 12 h, logout invalida a sessão.
+- Bloqueio temporário de 5 min após 5 falhas por IP; endpoints `/api/*` e `/file` exigem sessão (401 sem cookie válido).
+- `POST /api/login` (`{"username":"admin","password":"..."}`), `POST /api/logout`, `GET /api/session` (`{"authenticated":bool}`).
+- UI: tela de login (Usuário pré-preenchido `admin` + Senha), botão **Sair** no topo. Sessões ficam em memória — reiniciar o container invalida e volta ao login.
+- Detalhes completos de segurança: [`seguranca.md`](seguranca.md#dashboard).
 
 ## Hardening
 

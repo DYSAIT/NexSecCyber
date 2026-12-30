@@ -10,6 +10,8 @@ Registro das avaliações externas recebidas sobre o NexSecCyber. São opiniões
 | [Grok](avaliacao-grok.md) | Grok | 30/12/2026 | 8,0/10 | Destaca documentação, conformidade legal e dashboard local; recomenda mais testes, evoluir dashboard, imagens pré-built no GHCR e templates de contribuição |
 | [DeepSeek](avaliacao-deepseek.md) | DeepSeek | 30/12/2026 | Projeto promissor | Elogia documentação, ética e arquitetura; aponta maturidade precoce, testes limitados, ZAP sem API key, hardening do container e recomendação de IA específica |
 
+> **Atualização:** os itens técnicos apontados abaixo já foram endereçados no código atual (dashboard Go + React com login/sessão, validação de `Host`/`Origin`/`Content-Type`, `/file` seguro, ZAP com API key, `tools` montando só `workers/`, imagens/actions fixadas e CI com testes/lint). Mapa item a item em [`../seguranca.md`](../seguranca.md#itens-das-avaliações-externas). Os textos das avaliações permanecem como registro histórico.
+
 ## Temas recorrentes
 
 - **Segurança do próprio laboratório:** API do ZAP com autenticação e controles adicionais no dashboard (renderização segura, proteção CSRF, validação de origem).

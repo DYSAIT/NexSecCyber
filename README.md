@@ -6,6 +6,7 @@
 
 **Laboratório Docker de pentest web com WSTG, ferramentas ofensivas, OWASP ZAP e dashboard local de vulnerabilidades e evidências.**
 
+[![CI](https://github.com/DYSAIT/NexSecCyber/actions/workflows/ci.yml/badge.svg)](https://github.com/DYSAIT/NexSecCyber/actions/workflows/ci.yml)
 [![Release workflow](https://github.com/DYSAIT/NexSecCyber/actions/workflows/release.yml/badge.svg)](https://github.com/DYSAIT/NexSecCyber/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/DYSAIT/NexSecCyber?sort=semver)](https://github.com/DYSAIT/NexSecCyber/releases/latest)
 ![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
@@ -22,7 +23,7 @@ O NexSecCyber reúne em um único laboratório Docker:
 
 - **Ferramentas ofensivas** em um container Kali rolling (`nmap`, `nikto`, `sqlmap`, `ffuf`, `nuclei`, `whatweb`, `gobuster`, `feroxbuster`, `httpx-toolkit`, `subfinder`, `dalfox`, `testssl.sh`, `hydra`, `wafw00f`, `commix`, `dnsx`, `naabu`, `katana`, `sslyze` e `seclists`).
 - **SAST, secrets, dependências e API/OAST**: `semgrep`, `gitleaks`, `trivy`, `syft`, `grype`, `schemathesis`, `interactsh-client`, `gau`, `arjun` e `impacket-scripts`.
-- **OWASP ZAP** em daemon como proxy e API local (`127.0.0.1:8080`, sem API key).
+- **OWASP ZAP** em daemon como proxy e API local (`127.0.0.1:8080`, com API key).
 - **Dashboard local** em Go + React/SQLite (`127.0.0.1:8787`) com sincronização automática de `workers/`, achados, histórico e visualização de evidências.
 
 ## Requisitos
@@ -37,20 +38,34 @@ O dashboard roda em container multi-stage (Node builda React → Go embute `web/
 ## Início rápido
 
 ```bash
-printf 'TARGET=https://seu-alvo.example\n' > .env
+cp .env.example .env    # edite TARGET, DASHBOARD_USER, DASHBOARD_PASSWORD e ZAP_API_KEY
 ./start.sh
 ```
 
 O `start.sh` exige confirmação `Yes` de autorização formal, valida `TARGET`, cria `workers/<host-do-alvo>/` com o template, builda `tools` e `dashboard` com progresso visível, sobe `zap` e `dashboard` e abre o shell Kali em `tools` com `EVIDENCE_DIR=/work/workers/<host>`.
 
-Acesse o dashboard em <http://127.0.0.1:8787>.
+Acesse o dashboard em <http://127.0.0.1:8787> e entre com `DASHBOARD_USER` (padrão `admin`) e `DASHBOARD_PASSWORD`.
+
+Variáveis do `.env`:
+
+| Variável | Obrigatória | Padrão | Descrição |
+|---|---|---|---|
+| `TARGET` | sim | — | URL do alvo autorizado |
+| `DASHBOARD_PASSWORD` | sim | — | Senha do dashboard |
+| `ZAP_API_KEY` | sim | — | API key do ZAP |
+| `DASHBOARD_USER` | não | `admin` | Usuário do dashboard |
+| `ZAP_PORT` | não | `8080` | Porta local do ZAP |
+| `DASHBOARD_PORT` | não | `8787` | Porta local do dashboard |
+| `DASHBOARD_ALLOWED_HOSTS` | não | — | Hosts extras aceitos no header `Host` (vírgula) |
+
+Detalhes de autenticação, ZAP, pinning e CI: [docs/seguranca.md](docs/seguranca.md).
 
 ## Serviços e comandos
 
 | Serviço | Descrição | Endpoint |
 |---|---|---|
-| `tools` | Kali rolling com ferramentas de pentest e `seclists` | shell em `/work` |
-| `zap` | OWASP ZAP em daemon (proxy + API sem key, bind local) | `127.0.0.1:8080` |
+| `tools` | Kali rolling com ferramentas de pentest e `seclists` (monta só `workers/`) | shell em `/work` |
+| `zap` | OWASP ZAP em daemon (proxy + API com key, bind local) | `127.0.0.1:8080` |
 | `dashboard` | Go + React/SQLite, lê `workers/` | `127.0.0.1:8787` |
 
 ```bash
@@ -66,6 +81,7 @@ ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh
 - **Frontend React 19 + Vite** embutido no binário (`go:embed`), sem CDN; editor de anotações Quill 2 via npm.
 - **Achados**: severidade, CWE/CVSS, resolução, status (`open`, `closed`, `re-opened`, `risk-accepted`) e histórico.
 - **Evidências**: preview de Markdown, JSON, código com highlighting, imagens e PDFs.
+- **Autenticação**: login com `DASHBOARD_USER`/`DASHBOARD_PASSWORD`, sessão em cookie `HttpOnly`/`SameSite=Strict`, logout e bloqueio após 5 falhas.
 - **Hardening local**: CSP, validação de `Host`/`Origin`, `Content-Type: application/json` em mutações, `/file` com HTML como texto puro e path validado.
 
 Stack, endpoints, sync e troubleshooting: [docs/dashboard.md](docs/dashboard.md).
@@ -92,8 +108,9 @@ Achados podem vir de `findings.json` (schema em `docs/findings.schema.json`) ou 
 ├── scripts/            changelog.sh usado pelo workflow de release
 ├── templates/projeto/  template inicial de relatório, correções e findings.json
 ├── workers/            evidências por alvo (gitignored)
-├── .github/workflows/  release por tag
+├── .github/workflows/  CI (testes/lint) e release por tag
 ├── .opencode/commands/ comando de IA /release
+├── .env.example        modelo de variáveis de ambiente
 ├── Dockerfile          imagem Kali com ferramentas de pentest
 ├── docker-compose.yml  serviços tools, zap e dashboard
 ├── start.sh            entrada principal (aviso legal + confirmação Yes/No)
@@ -104,9 +121,12 @@ Achados podem vir de `findings.json` (schema em `docs/findings.schema.json`) ou 
 ## Testes
 
 ```bash
-cd dashboard && go test ./...
+cd dashboard && go test ./... && go vet ./...
 cd dashboard/web && npm ci && npm run build
+shellcheck start.sh scripts/*.sh
 ```
+
+O CI (`.github/workflows/ci.yml`) executa esses passos em push/PR para `main` e `develop`.
 
 ## Releases
 
@@ -118,6 +138,7 @@ Detalhes em [docs/RELEASES.md](docs/RELEASES.md) e histórico em [CHANGELOG.md](
 
 - [Uso](docs/uso.md) — comandos do dia a dia e ZAP
 - [Serviços](docs/servicos.md) — serviços e ferramentas
+- [Segurança e hardening](docs/seguranca.md) — variáveis, login, ZAP, pinning, CI e avaliações
 - [Ferramentas extras](docs/ferramentas-extras.md) — SAST, secrets, dependências, API/OAST
 - [Dashboard](docs/dashboard.md) — UI, API, sync, hardening e troubleshooting
 - [Evidências](docs/evidencias.md) — padrão de pastas e arquivos
