@@ -2,11 +2,14 @@
 
 Versionamento semântico: `vMAJOR.MINOR.PATCH`.
 
-Publicar:
+No OpenCode, use o comando de IA `/release` (`.opencode/commands/release.md`): ele recomenda a próxima versão com base nos commits desde a última tag, monta um título relacionado às implementações da release, mostra o preview e cria a tag anotada em `main`.
+
+Criar manualmente:
 
 ```bash
-git tag -a v0.1.0 -m "v0.1.0"
-git push origin v0.1.0
+git tag -a v0.2.0 main -m "Release v0.2.0 — <resumo das implementações>" -m "## Mudanças
+- <assunto> (<hash>)"
+git push origin main v0.2.0
 ```
 
-O push da tag `v*.*.*` dispara `.github/workflows/release.yml`, que cria a GitHub Release com notas geradas automaticamente.
+O push da tag `v*.*.*` dispara `.github/workflows/release.yml`, que atualiza `CHANGELOG.md` na `main` (via `scripts/changelog.sh`) e cria a GitHub Release usando o título e a descrição da própria tag.

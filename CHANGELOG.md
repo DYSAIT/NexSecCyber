@@ -1,0 +1,12 @@
+# Changelog
+
+## [v0.1.0] - 2026-12-30
+- ci: workflow de release automatica por tag semver (f25fbdd)
+- feat(dashboard): sidebar NexSecCyber colapsável e topbar renovado (8577992)
+- feat(dashboard): editor Quill 2 e histórico de anotações (1fe9384)
+- Abas com ícone, modal sem clique fora e highlight de código (e23bdf4)
+- dashboard local SQLite no lugar do Faraday (3a5d139)
+- build: corrige ordem das layers e instala commix via upstream (da50c57)
+- build: otimiza Dockerfile em camadas e adiciona ferramentas (221d9f0)
+- chore: estrutura inicial do laboratório de pentest (5060b65)
+
