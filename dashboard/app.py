@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 from workers_db import DEFAULT_DB, DEFAULT_WORKERS, STATUSES, connect, delete_history, normalize_status, set_status, sync_workers, update_history_note
 
 INDEX = Path(__file__).resolve().parent / "index.html"
+LOGO = Path(__file__).resolve().parent / "logo.png"
 VENDOR = Path(__file__).resolve().parent / "vendor"
 
 
@@ -79,6 +80,9 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/":
             self._send(200, INDEX.read_bytes(), "text/html; charset=utf-8")
+            return
+        if url.path == "/logo.png":
+            self._send(200, LOGO.read_bytes(), "image/png")
             return
         if url.path.startswith("/vendor/"):
             rel = unquote(url.path[len("/vendor/"):])

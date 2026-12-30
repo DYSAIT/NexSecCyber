@@ -30,7 +30,10 @@ Elevação: contraste tonal, sem sombras agressivas; ativo por borda `--accent` 
 
 ## Layout
 
-- **Rail esquerdo** (`64px`, `#0d1218`): logo `W.`, ícones (visão geral, vulnerabilidades/arquivos, sync).
+- **Rail esquerdo** (`#rail`, fundo gradiente `#0f151b→#0b1016`): colapsado `96px`, aberto `212px` (`grid-template-columns` com transição `.18s`), estado persistido em `localStorage` (`railOpen`, padrão aberto).
+  - Cabeçalho: logo PNG `dashboard/logo.png` servido em `GET /logo.png` (`38×38`, raio 11px, otimizado 256px); nome **NexSecCyber** (`#railProject`, 13px/600, `ellipsis` + `title`) visível só aberto; toggle `#railToggle` (ícone painel + seta; aberto `←` recolher, colapsado `→` expandir; `26×26`, raio 8, fundo `--panel2`, borda `--line`, sombra, `z-index:5`) flutua centralizado sobre o `border-right` (`position:absolute; right:-13px; top:20px` no `.rail`).
+  - Navegação: `#navFindings` (Vulnerabilidades, escudo, ativo inicial) e `#navFiles` (Evidências, pasta); botões `42×42`, raio 12, hover `#18212a`, ativo `#172630` + barra ciano (`left:-27px` colapsado, `-12px` aberto); labels `.nav-label` só no aberto. `setTab`/`syncNav` sincronizam rail e abas do card; sem botão duplicado de visão geral nem botão de sincronizar.
+  - Colapsado: logo centralizado no eixo dos ícones, toggle na linha; aberto: logo à esquerda, nome flexível, toggle na linha (`header` com `padding-right:18px`).
 - **Topbar** (3 colunas): busca à esquerda; seletor de worker centralizado e destacado (`#project`, borda `--accent`, fundo `#122531`); status/categoria/auto-sync à direita. `≤900px` empilha.
 - **Overview** (`#overview.overview-layout`): 2 colunas no desktop (`minmax(0,1fr) 260px`):
   - **Principal** (`overview-main`): card **Vulnerabilidades/Evidências** esticando até o rodapé da viewport; lista, detalhe e aba Evidências rolam internamente (`overflow:auto`).
@@ -42,7 +45,6 @@ Elevação: contraste tonal, sem sombras agressivas; ativo por borda `--accent` 
   - `≤900px`: topbar empilha.
   - `≤700px`: lateral dos gráficos vira 1 coluna.
   - `≤820px`: rail oculto, página rola normal (`body overflow:auto`).
-  - `≤1080px`: rail `56px`.
 
 ## Componentes
 
@@ -68,7 +70,7 @@ Elevação: contraste tonal, sem sombras agressivas; ativo por borda `--accent` 
 
 - Busca global + filtro de worker (`#project`) + status + categoria (arquivos) + severidade (chips) combinam em `renderOverview`/`renderContent`.
 - Troca de status via `POST /api/findings/<id>/status` com anotação; recarrega forçado (`load(true)`).
-- `POST /api/sync` no rail; backend sincroniza `workers/` a cada 2s; UI consulta `/api/data` a cada 3s e só re-renderiza se o JSON mudar (`LAST_RAW`), preservando grupos abertos.
+- `POST /api/sync` (endpoint disponível, sem botão na UI); backend sincroniza `workers/` a cada 2s; UI consulta `/api/data` a cada 3s e só re-renderiza se o JSON mudar (`LAST_RAW`), preservando grupos abertos.
 - Evidências abertas no modal interno via `/file?project=...&path=...` (modal busca texto para formatar).
 - Terminologia visível: “Vulnerabilidades”; nomes internos/API mantêm `findings`.
 

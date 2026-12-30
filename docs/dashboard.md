@@ -23,6 +23,7 @@ python3 dashboard/app.py          # http://127.0.0.1:8787 (db em dashboard/worke
 ## UI
 
 - Terminologia visível: **Vulnerabilidades** (nomes internos/API continuam `findings`).
+- Sidebar esquerda (**NexSecCyber**): logo PNG (`/logo.png`), nome do projeto, botão open/close flutuando sobre a linha divisória (`#railToggle`; estado em `localStorage`), navegação apenas **Vulnerabilidades** (`#navFindings`) e **Evidências** (`#navFiles`), sincronizada com as abas; sem botão de sincronizar.
 - Topo: busca, seletor de worker centralizado/destacado (`Todos os workers`), status, categoria (só em Evidências), auto-sync.
 - Principal: card **Vulnerabilidades/Evidências** ocupando até o rodapé; lista e detalhe rolam internamente; detalhe ocupa ~60%.
 - Lateral (260px, mesma altura do grid): **Resumo** (abertos + severidades), **Arquivos** (total + chips de tipos), **Severidade**, **Progresso**, **Atividade** (recolhível, aberta por padrão).
@@ -43,7 +44,7 @@ python3 dashboard/app.py          # http://127.0.0.1:8787 (db em dashboard/worke
 
 Ordem de leitura por projeto: `findings.json` → `RELATORIO.md`. Re-sync preserva status manual; status/anotação do JSON valem só ao criar o finding. Arquivos apagados são removidos do banco.
 
-Sync automático: thread `watch_workers` em `app.py` varre `workers/` a cada 2s e sincroniza quando aparece projeto/arquivo novo ou mudança; UI atualiza a cada 3s. Botão “Sync workers” (`POST /api/sync`) força.
+Sync automático: thread `watch_workers` em `app.py` varre `workers/` a cada 2s e sincroniza quando aparece projeto/arquivo novo ou mudança; UI atualiza a cada 3s. `POST /api/sync` força manualmente (sem botão na UI).
 
 ## Padrão de evidências
 
@@ -75,6 +76,8 @@ Teste: `python3 dashboard/test_workers_db.py`.
 ## Endpoints
 
 - `GET /` — UI (vulnerabilidades, arquivos, evidências, troca de status)
+- `GET /logo.png` — logo do sidebar (`dashboard/logo.png`, `image/png`)
+- `GET /vendor/<path>` — assets estáticos self-hosted (Quill; path validado dentro de `dashboard/vendor/`)
 - `GET /api/data` — JSON com `projects`, `findings`, `files`, `history`, `statuses` (faz sync);
   - `files[]`: `id`, `project_id`, `project`, `relpath`, `kind`, `size`, `mtime`, `finding_id`, `sha256`, `tool`
   - `history[]`: `id`, `finding_id`, `from_status`, `to_status`, `note`, `changed_at` (ISO UTC, mais recente primeiro; exibido em `pt-BR` no fuso `America/Sao_Paulo` como `dd/mm/aaaa hh:mm`)
