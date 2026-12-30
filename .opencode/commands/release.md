@@ -30,7 +30,7 @@ Prepare uma release do NexSecCyber no padrão Keep a Changelog + SemVer.
    - <assunto sem prefixo de tipo> (<hash>)
    ```
 
-   Mapeamento: `feat` → Added; `fix` → Fixed; `refactor`/`perf`/`docs`/`ci`/`chore` → Changed; breaking change → Changed (ou Removed) com destaque `BREAKING CHANGE`. Remova o prefixo de tipo (`feat:`, `fix:` etc.) do texto do bullet.
+   Mapeamento: `feat` → Added; `fix` → Fixed; `refactor`/`perf`/`docs`/`ci`/`chore` → Changed; breaking change → Changed (ou Removed) com destaque `BREAKING CHANGE`. Remova o prefixo de tipo (`feat:`, `fix:` etc.) do texto do bullet. Ignore commits automáticos `docs: atualiza CHANGELOG vX.Y.Z` (ruído do workflow, não são mudanças da release).
 5. Mostre o preview antes de criar a tag e peça confirmação explícita:
    - **Versão:** `vX.Y.Z` — motivo em uma linha;
    - **Título:** `vX.Y.Z`;
