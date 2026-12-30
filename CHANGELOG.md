@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.1.4] - 2026-12-30
+- docs: amplia requisitos com IA recomendada, Docker e exemplos (351218a)
+- docs: atualiza CHANGELOG v0.1.3 (ade3ceb)
+
 ## [v0.1.3] - 2026-12-30
 - docs: documenta fluxo de autorizacao, portas, rede e solucao de problemas (274cdef)
 - docs: atualiza CHANGELOG v0.1.2 (92bdb8e)
