@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.1.5] - 2026-12-30
+- Ajusta destaque dos achados e ordena por severidade no dashboard (59e5d9f)
+- docs: adiciona checklist de pentest PHP legado (daf0793)
+
 ## [v0.1.4] - 2026-12-30
 - docs: amplia requisitos com IA recomendada, Docker e exemplos (351218a)
 - docs: atualiza CHANGELOG v0.1.3 (ade3ceb)
