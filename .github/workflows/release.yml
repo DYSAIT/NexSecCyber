@@ -29,6 +29,7 @@ jobs:
       - name: Criar GitHub Release
         run: |
           title="$(git tag -l --format='%(subject)' "$GITHUB_REF_NAME")"
-          gh release create "$GITHUB_REF_NAME" --title "${title:-$GITHUB_REF_NAME}" --notes-from-tag --verify-tag
+          notes="$(git tag -l --format='%(contents:body)' "$GITHUB_REF_NAME")"
+          gh release create "$GITHUB_REF_NAME" --title "${title:-$GITHUB_REF_NAME}" --notes "$notes" --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
