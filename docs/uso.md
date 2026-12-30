@@ -24,7 +24,8 @@ O fluxo do script:
 1. Exibe o aviso legal de uso autorizado e pergunta `Você possui autorização formal para testar o alvo? [Yes/No]:`. Só `Yes` (maiúsculas/minúsculas indiferentes) prossegue; qualquer outra resposta cancela com código 1.
 2. Lê `.env` e exige `TARGET` definido.
 3. Cria `workers/<host-do-alvo>/`, copia o template de `templates/projeto/` (arquivos existentes não são sobrescritos) e registra data/hora UTC, alvo, operador e `confirmacao=Yes` em `workers/<alvo>/.aceite-autorizacao.log`.
-4. Sobe `zap` e `dashboard` com `docker compose up -d --build zap dashboard` (rebuilda a imagem do dashboard a cada execução, garantindo Go/React atuais) e abre o shell interativo no container `tools`, com `EVIDENCE_DIR=/work/workers/<host>`.
+4. Mostra `[build]` e executa `docker compose --progress=auto build tools dashboard` (rebuilda as imagens garantindo Kali/ferramentas, Go e React atuais, exibindo o progresso do BuildKit).
+5. Mostra `[start]`, sobe `zap` e `dashboard` com `docker compose up -d zap dashboard` e abre o shell interativo no container `tools` (`[tools]`), com `EVIDENCE_DIR=/work/workers/<host>`.
 
 Portas do host ocupadas? Sobrescreva via variáveis de ambiente (o compose também as usa):
 

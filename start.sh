@@ -27,12 +27,17 @@ printf '%s | alvo=%s | operador=%s | confirmacao=Yes\n' \
 if [ -d "$PWD/templates/projeto" ]; then
   cp -rn "$PWD/templates/projeto"/. "$PWD/workers/$SLUG"/
 fi
+
+echo "[build] Buildando imagens tools + dashboard (primeira vez pode levar alguns minutos)..."
+docker compose --progress=auto build tools dashboard
+
 docker compose run --rm --no-deps -T tools chown -R "$(id -u):$(id -g)" /work/workers
 export EVIDENCE_DIR="/work/workers/$SLUG"
 
 echo "[AVISO] Uso autorizado declarado (confirmação Yes). Alvo: $TARGET"
-echo "Iniciando ZAP + dashboard e abrindo shell no container (TARGET=$TARGET)..."
+echo "[start] Subindo ZAP + dashboard..."
 echo "Evidências: $PWD/workers/$SLUG (no container: $EVIDENCE_DIR)"
 echo "Dashboard: http://127.0.0.1:${DASHBOARD_PORT:-8787}"
-docker compose up -d --build zap dashboard
+docker compose up -d zap dashboard
+echo "[tools] Abrindo shell Kali (TARGET=$TARGET)..."
 exec docker compose run --rm tools

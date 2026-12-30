@@ -21,6 +21,7 @@
 O NexSecCyber reúne em um único laboratório Docker:
 
 - **Ferramentas ofensivas** em um container Kali rolling (`nmap`, `nikto`, `sqlmap`, `ffuf`, `nuclei`, `whatweb`, `gobuster`, `feroxbuster`, `httpx-toolkit`, `subfinder`, `dalfox`, `testssl.sh`, `hydra`, `wafw00f`, `commix`, `dnsx`, `naabu`, `katana`, `sslyze` e `seclists`).
+- **SAST, secrets, dependências e API/OAST**: `semgrep`, `gitleaks`, `trivy`, `syft`, `grype`, `schemathesis`, `interactsh-client`, `gau`, `arjun` e `impacket-scripts`.
 - **OWASP ZAP** em daemon como proxy e API local (`127.0.0.1:8080`, sem API key).
 - **Dashboard local** em Go + React/SQLite (`127.0.0.1:8787`) com sincronização automática de `workers/`, achados, histórico e visualização de evidências.
 
@@ -40,7 +41,7 @@ printf 'TARGET=https://seu-alvo.example\n' > .env
 ./start.sh
 ```
 
-O `start.sh` exige confirmação `Yes` de autorização formal, valida `TARGET`, cria `workers/<host-do-alvo>/` com o template, sobe `zap` e `dashboard` com `--build` e abre o shell Kali em `tools` com `EVIDENCE_DIR=/work/workers/<host>`.
+O `start.sh` exige confirmação `Yes` de autorização formal, valida `TARGET`, cria `workers/<host-do-alvo>/` com o template, builda `tools` e `dashboard` com progresso visível, sobe `zap` e `dashboard` e abre o shell Kali em `tools` com `EVIDENCE_DIR=/work/workers/<host>`.
 
 Acesse o dashboard em <http://127.0.0.1:8787>.
 
@@ -117,6 +118,7 @@ Detalhes em [docs/RELEASES.md](docs/RELEASES.md) e histórico em [CHANGELOG.md](
 
 - [Uso](docs/uso.md) — comandos do dia a dia e ZAP
 - [Serviços](docs/servicos.md) — serviços e ferramentas
+- [Ferramentas extras](docs/ferramentas-extras.md) — SAST, secrets, dependências, API/OAST
 - [Dashboard](docs/dashboard.md) — UI, API, sync, hardening e troubleshooting
 - [Evidências](docs/evidencias.md) — padrão de pastas e arquivos
 - [Releases](docs/RELEASES.md) — semver e automação

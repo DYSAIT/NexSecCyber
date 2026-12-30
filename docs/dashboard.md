@@ -41,7 +41,7 @@ Resposta esperada: container `Up`, HTTP `200` e contagens coerentes com `workers
   ```
   Alternativa sem apagar dados: `docker run --rm -v nexseccyber_dashboard_data:/data alpine chown -R 10001:10001 /data`.
 - `dashboard/web/dist` ausente no build local: rode `cd dashboard/web && npm ci && npm run build` antes de `go run .`/`go build`.
-- Alterações em `dashboard/Dockerfile`, `web/` ou Go exigem rebuild: `docker compose up -d --build dashboard`. O `start.sh` já usa `--build`, então sempre rebuilda o dashboard ao iniciar o lab.
+- Alterações em `dashboard/Dockerfile`, `web/` ou Go exigem rebuild: `docker compose up -d --build dashboard`. O `start.sh` executa `docker compose --progress=auto build tools dashboard` antes de subir, então sempre rebuilda dashboard e ferramentas com progresso visível.
 
 ## UI
 
