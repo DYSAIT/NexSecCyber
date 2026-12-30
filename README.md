@@ -187,6 +187,7 @@ Detalhes em [docs/RELEASES.md](docs/RELEASES.md).
 | [Authorization template (EN)](docs/authorization-template.en.md) | English authorization template |
 | [Security policy](SECURITY.md) | Como reportar vulnerabilidades com segurança |
 | [Checklist PHP legado](docs/checklist-php-legado.md) | WSTG, code review, Cloudflare e ZAP autenticado |
+| [Avaliações externas](docs/avaliacoes/README.md) | Registro e resumo de avaliações de terceiros sobre o projeto |
 | [Disclaimer](DISCLAIMER.md) | Termos completos de uso autorizado e responsabilidade |
 | [Disclaimer (EN)](DISCLAIMER.en.md) | Full authorized-use and liability terms in English |
 | [Licença](LICENSE) | Licença MIT (AS-IS) |
