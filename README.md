@@ -186,6 +186,7 @@ Detalhes em [docs/RELEASES.md](docs/RELEASES.md).
 | [Modelo de autorização](docs/autorizacao-modelo.md) | Termo de escopo, janela e aceite |
 | [Authorization template (EN)](docs/authorization-template.en.md) | English authorization template |
 | [Security policy](SECURITY.md) | Como reportar vulnerabilidades com segurança |
+| [Checklist PHP legado](docs/checklist-php-legado.md) | WSTG, code review, Cloudflare e ZAP autenticado |
 | [Disclaimer](DISCLAIMER.md) | Termos completos de uso autorizado e responsabilidade |
 | [Disclaimer (EN)](DISCLAIMER.en.md) | Full authorized-use and liability terms in English |
 | [Licença](LICENSE) | Licença MIT (AS-IS) |
