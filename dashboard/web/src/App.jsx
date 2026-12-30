@@ -9,6 +9,14 @@ import {
 
 const IMG_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
 
+function readStored(key, fallback) {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function FileGroups({ files, openAll, scope, openMap, setOpenMap, onOpenFile }) {
   if (!files.length) return <div className="empty">Nenhum arquivo.</div>;
   const groups = {};
@@ -299,22 +307,26 @@ export default function App() {
   const dataRef = useRef(null);
   const lastRawRef = useRef('');
   const [live, setLive] = useState('');
-  const [search, setSearch] = useState('');
-  const [project, setProject] = useState('');
-  const [status, setStatus] = useState('');
-  const [category, setCategory] = useState('');
-  const [tab, setTab] = useState('findings');
-  const [selected, setSelected] = useState(null);
-  const [sevFilter, setSevFilter] = useState('');
-  const [openMap, setOpenMap] = useState(() => new Map());
-  const [railOpen, setRailOpen] = useState(() => {
+  const [search, setSearch] = useState(() => readStored('search', ''));
+  const [project, setProject] = useState(() => readStored('worker', ''));
+  const [status, setStatus] = useState(() => readStored('status', ''));
+  const [category, setCategory] = useState(() => readStored('category', ''));
+  const [tab, setTab] = useState(() => readStored('tab', 'findings'));
+  const [selected, setSelected] = useState(() => {
+    const v = readStored('selected', '');
+    const n = Number(v);
+    return v !== '' && Number.isFinite(n) ? n : null;
+  });
+  const [sevFilter, setSevFilter] = useState(() => readStored('sevFilter', ''));
+  const [openMap, setOpenMap] = useState(() => {
     try {
-      return localStorage.getItem('railOpen') !== '0';
+      return new Map(JSON.parse(readStored('openMap', '[]')));
     } catch {
-      return true;
+      return new Map();
     }
   });
-  const [activityOpen, setActivityOpen] = useState(true);
+  const [railOpen, setRailOpen] = useState(() => readStored('railOpen', '1') !== '0');
+  const [activityOpen, setActivityOpen] = useState(() => readStored('activityOpen', '1') !== '0');
   const [fileModal, setFileModal] = useState(null);
   const [noteModal, setNoteModal] = useState(null);
 
@@ -369,6 +381,24 @@ export default function App() {
   useEffect(() => {
     if (data && !tools.includes(category) && category) setCategory('');
   }, [data, tools, category]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('worker', project);
+      localStorage.setItem('search', search);
+      localStorage.setItem('status', status);
+      localStorage.setItem('category', category);
+      localStorage.setItem('tab', tab);
+      localStorage.setItem('selected', selected == null ? '' : String(selected));
+      localStorage.setItem('sevFilter', sevFilter);
+      localStorage.setItem('openMap', JSON.stringify([...openMap]));
+      localStorage.setItem('activityOpen', activityOpen ? '1' : '0');
+    } catch {}
+  }, [project, search, status, category, tab, selected, sevFilter, openMap, activityOpen]);
+
+  useEffect(() => {
+    if (data && project && !data.projects.some((p) => p.name === project)) setProject('');
+  }, [data, project]);
 
   const inScope = useMemo(() => {
     if (!data) return { findings: [], files: [] };
