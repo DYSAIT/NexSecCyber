@@ -41,7 +41,11 @@ RUN git init /opt/commix \
     && chmod +x /opt/commix/commix.py \
     && ln -s /opt/commix/commix.py /usr/local/bin/commix
 
-RUN nuclei -update-templates -silent
+# templates fixados por tag (evita resultados divergentes entre builds)
+RUN git init /root/nuclei-templates \
+    && git -C /root/nuclei-templates fetch --depth 1 https://github.com/projectdiscovery/nuclei-templates.git v10.5.5 \
+    && git -C /root/nuclei-templates checkout FETCH_HEAD \
+    && rm -rf /root/nuclei-templates/.git
 
 WORKDIR /work
 
