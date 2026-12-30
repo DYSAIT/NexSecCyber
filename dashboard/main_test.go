@@ -128,6 +128,141 @@ func TestStoreAndAPI(t *testing.T) {
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
 
+func TestParsing(t *testing.T) {
+	for label, want := range map[string]string{
+		"Crítica": "critical", "Alta": "high", "Alto": "high", "Média": "medium", "Médio": "medium",
+		"Baixa": "low", "Baixo": "low", "Informativa": "info", "High": "high",
+	} {
+		if got := mapSeverity(label); got != want {
+			t.Errorf("mapSeverity(%q) = %q, quer %q", label, got, want)
+		}
+	}
+	cvss := map[string]float64{
+		"CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H (9.8)": 9.8,
+		"CVSS v3.1: 9.8":     9.8,
+		"CVSS: 9.8":          9.8,
+		"CVSS 9.8":           9.8,
+		"CVSS 4.0 score 8.7": 8.7,
+	}
+	for text, want := range cvss {
+		got := extractCVSS(text)
+		if got == nil || *got != want {
+			t.Errorf("extractCVSS(%q) = %v, quer %v", text, got, want)
+		}
+	}
+	if got := extractCVSS("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"); got != nil {
+		t.Errorf("vetor sem score retornou %v", *got)
+	}
+}
+
+func TestFindingsFallbackAndIsolation(t *testing.T) {
+	root := t.TempDir()
+	workers := filepath.Join(root, "workers")
+	bad := filepath.Join(workers, "bad.test")
+	good := filepath.Join(workers, "good.test")
+	for _, dir := range []string{bad, good} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(bad, "findings.json"), []byte(`[{`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// findings.json vazio deve cair no RELATORIO.md
+	if err := os.WriteFile(filepath.Join(good, "findings.json"), []byte(`[]`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(good, "RELATORIO.md"), []byte("## Achados\n### Alta — Falha X\nCVSS v3.1: 9.8\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	db := filepath.Join(root, "workers.db")
+	stats, err := syncWorkers(workers, db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stats.Projects != 1 || stats.Findings != 1 {
+		t.Fatalf("projeto inválido derrubou os demais: %+v", stats)
+	}
+	data, err := loadData(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(data.Findings) != 1 || data.Findings[0].Severity != "high" || data.Findings[0].CVSS == nil || *data.Findings[0].CVSS != 9.8 {
+		t.Fatalf("fallback markdown falhou: %+v", data.Findings)
+	}
+}
+
+func TestStableIDArchiveAndSymlink(t *testing.T) {
+	root := t.TempDir()
+	workers := filepath.Join(root, "workers")
+	proj := filepath.Join(workers, "example.test")
+	if err := os.MkdirAll(proj, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(body string) {
+		if err := os.WriteFile(filepath.Join(proj, "findings.json"), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(`[{"id":"xss-login","title":"XSS","severity":"high"}]`)
+	db := filepath.Join(root, "workers.db")
+	if _, err := syncWorkers(workers, db); err != nil {
+		t.Fatal(err)
+	}
+	data, err := loadData(db)
+	if err != nil || len(data.Findings) != 1 {
+		t.Fatalf("data inicial: %+v %v", data.Findings, err)
+	}
+	id := data.Findings[0].ID
+	if _, err := setStatus(id, "closed", nil, db, false); err != nil {
+		t.Fatal(err)
+	}
+	// mudar título mantendo o id preserva status e id
+	write(`[{"id":"xss-login","title":"XSS no login","severity":"high"}]`)
+	if _, err := syncWorkers(workers, db); err != nil {
+		t.Fatal(err)
+	}
+	data, _ = loadData(db)
+	if len(data.Findings) != 1 || data.Findings[0].ID != id || data.Findings[0].Title != "XSS no login" || data.Findings[0].Status != "closed" {
+		t.Fatalf("id estável não preservado: %+v", data.Findings)
+	}
+	// remover da fonte arquiva (não apaga)
+	write(`[]`)
+	if _, err := syncWorkers(workers, db); err != nil {
+		t.Fatal(err)
+	}
+	data, _ = loadData(db)
+	if len(data.Findings) != 0 {
+		t.Fatalf("achado removido deveria estar arquivado: %+v", data.Findings)
+	}
+	// reaparecer restaura mesmo id/status
+	write(`[{"id":"xss-login","title":"XSS no login","severity":"high"}]`)
+	if _, err := syncWorkers(workers, db); err != nil {
+		t.Fatal(err)
+	}
+	data, _ = loadData(db)
+	if len(data.Findings) != 1 || data.Findings[0].ID != id || data.Findings[0].Status != "closed" {
+		t.Fatalf("achado reativado perdeu estado: %+v", data.Findings)
+	}
+	// symlink para fora não entra no índice
+	outside := filepath.Join(root, "secret.txt")
+	if err := os.WriteFile(outside, []byte("segredo"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(proj, "link.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := syncWorkers(workers, db); err != nil {
+		t.Fatal(err)
+	}
+	data, _ = loadData(db)
+	for _, f := range data.Files {
+		if f.Relpath == "link.txt" {
+			t.Fatalf("symlink indexado: %+v", f)
+		}
+	}
+}
+
 func TestSecurity(t *testing.T) {
 	s, workers, db := testServer(t)
 	if _, err := syncWorkers(workers, db); err != nil {

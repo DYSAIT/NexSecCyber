@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -22,16 +23,16 @@ import (
 var statuses = []string{"open", "closed", "re-opened", "risk-accepted"}
 
 var statusAliases = map[string]string{
-	"open":           "open",
-	"close":          "closed",
-	"closed":         "closed",
-	"re-open":        "re-opened",
-	"reopen":         "re-opened",
-	"re-opened":      "re-opened",
-	"reopened":       "re-opened",
-	"risk-accept":    "risk-accepted",
-	"risk-accepted":  "risk-accepted",
-	"risk-acepto":    "risk-accepted",
+	"open":          "open",
+	"close":         "closed",
+	"closed":        "closed",
+	"re-open":       "re-opened",
+	"reopen":        "re-opened",
+	"re-opened":     "re-opened",
+	"reopened":      "re-opened",
+	"risk-accept":   "risk-accepted",
+	"risk-accepted": "risk-accepted",
+	"risk-acepto":   "risk-accepted",
 }
 
 var fileKinds = map[string]string{
@@ -63,6 +64,7 @@ CREATE TABLE IF NOT EXISTS findings (
   status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','closed','re-opened','risk-accepted')),
   status_note TEXT,
   source_file TEXT,
+  archived INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
   UNIQUE (project_id, key)
@@ -95,6 +97,7 @@ CREATE INDEX IF NOT EXISTS idx_files_finding ON files(finding_id);
 `
 
 type ParsedFinding struct {
+	ID          string
 	Title       string
 	Severity    string
 	Description string
@@ -191,18 +194,29 @@ func connect(dbPath string) (*sql.DB, error) {
 		db.Close()
 		return nil, err
 	}
-	hasResolution := false
+	hasResolution, hasArchived := false, false
 	for rows.Next() {
 		var cid, notnull, pk int
 		var name, ctype string
 		var dflt sql.NullString
-		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err == nil && name == "resolution" {
-			hasResolution = true
+		if err := rows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err == nil {
+			if name == "resolution" {
+				hasResolution = true
+			}
+			if name == "archived" {
+				hasArchived = true
+			}
 		}
 	}
 	rows.Close()
 	if !hasResolution {
 		if _, err := db.Exec("ALTER TABLE findings ADD COLUMN resolution TEXT"); err != nil {
+			db.Close()
+			return nil, err
+		}
+	}
+	if !hasArchived {
+		if _, err := db.Exec("ALTER TABLE findings ADD COLUMN archived INTEGER NOT NULL DEFAULT 0"); err != nil {
 			db.Close()
 			return nil, err
 		}
@@ -230,11 +244,11 @@ func mapSeverity(label string) string {
 	switch {
 	case strings.Contains(low, "crít") || strings.Contains(low, "crit"):
 		return "critical"
-	case strings.Contains(low, "alto") || strings.Contains(low, "high"):
+	case strings.Contains(low, "alto") || strings.Contains(low, "alta") || strings.Contains(low, "high"):
 		return "high"
-	case strings.Contains(low, "médio") || strings.Contains(low, "medio") || strings.Contains(low, "medium"):
+	case strings.Contains(low, "médio") || strings.Contains(low, "medio") || strings.Contains(low, "média") || strings.Contains(low, "media") || strings.Contains(low, "medium"):
 		return "medium"
-	case strings.Contains(low, "baixo") || strings.Contains(low, "low"):
+	case strings.Contains(low, "baixo") || strings.Contains(low, "baixa") || strings.Contains(low, "low"):
 		return "low"
 	default:
 		return "info"
@@ -242,12 +256,35 @@ func mapSeverity(label string) string {
 }
 
 var (
-	reCWE     = regexp.MustCompile(`CWE-\d+`)
-	reCVSS    = regexp.MustCompile(`(?i)CVSS[^\d]*(\d+(?:\.\d+)?)`)
-	reAchados = regexp.MustCompile(`(?i)^##\s+Achados\b`)
-	reH2      = regexp.MustCompile(`^##\s+\S`)
-	reH3      = regexp.MustCompile(`^###\s+(.+)$`)
+	reCWE         = regexp.MustCompile(`CWE-\d+`)
+	reCVSS        = regexp.MustCompile(`(?i)CVSS`)
+	reCVSSVersion = regexp.MustCompile(`(?i)^\s*:?\s*v?(?:2\.0|3\.0|3\.1|4\.0)\b`)
+	reNumber      = regexp.MustCompile(`\d+(?:\.\d+)?`)
+	reAchados     = regexp.MustCompile(`(?i)^##\s+Achados\b`)
+	reH2          = regexp.MustCompile(`^##\s+\S`)
+	reH3          = regexp.MustCompile(`^###\s+(.+)$`)
 )
+
+func extractCVSS(text string) *float64 {
+	loc := reCVSS.FindStringIndex(text)
+	if loc == nil {
+		return nil
+	}
+	rest := text[loc[1]:]
+	if m := reCVSSVersion.FindString(rest); m != "" {
+		rest = rest[len(m):]
+	}
+	m := reNumber.FindString(rest)
+	if m == "" {
+		return nil
+	}
+	var cv float64
+	fmt.Sscanf(m, "%f", &cv)
+	if cv < 0 || cv > 10 {
+		return nil
+	}
+	return &cv
+}
 
 func parseFindingsMarkdown(md string) []ParsedFinding {
 	lines := strings.Split(strings.ReplaceAll(md, "\r\n", "\n"), "\n")
@@ -298,11 +335,7 @@ func parseFindingsMarkdown(md string) []ParsedFinding {
 		if m := reCWE.FindString(desc); m != "" {
 			f.CWE = &m
 		}
-		if m := reCVSS.FindStringSubmatch(desc); m != nil {
-			var cv float64
-			fmt.Sscanf(m[1], "%f", &cv)
-			f.CVSS = &cv
-		}
+		f.CVSS = extractCVSS(desc)
 		out = append(out, f)
 	}
 	return out
@@ -329,6 +362,7 @@ func parseFindingsJSON(path string) ([]ParsedFinding, error) {
 		}
 	}
 	type findingJSON struct {
+		ID          string          `json:"id"`
 		Title       string          `json:"title"`
 		Severity    string          `json:"severity"`
 		Status      string          `json:"status"`
@@ -368,6 +402,7 @@ func parseFindingsJSON(path string) ([]ParsedFinding, error) {
 			}
 		}
 		out = append(out, ParsedFinding{
+			ID:          strings.TrimSpace(item.ID),
 			Title:       title,
 			Severity:    mapSeverity(item.Severity),
 			Description: strings.TrimSpace(item.Description),
@@ -384,13 +419,24 @@ func parseFindingsJSON(path string) ([]ParsedFinding, error) {
 
 func loadFindings(projectDir string) ([]ParsedFinding, string, error) {
 	jsonPath := filepath.Join(projectDir, "findings.json")
+	var jsonItems []ParsedFinding
+	hasJSON := false
 	if st, err := os.Stat(jsonPath); err == nil && !st.IsDir() {
 		items, err := parseFindingsJSON(jsonPath)
-		return items, "findings.json", err
+		if err != nil {
+			return nil, "findings.json", err
+		}
+		if len(items) > 0 {
+			return items, "findings.json", nil
+		}
+		jsonItems, hasJSON = items, true
 	}
 	report := filepath.Join(projectDir, "RELATORIO.md")
 	if b, err := os.ReadFile(report); err == nil {
 		return parseFindingsMarkdown(string(b)), "RELATORIO.md", nil
+	}
+	if hasJSON {
+		return jsonItems, "findings.json", nil
 	}
 	return nil, "", nil
 }
@@ -412,13 +458,20 @@ func upsertProject(tx *sql.Tx, name, path, now string) (int64, error) {
 	return res.LastInsertId()
 }
 
+func findingKey(f ParsedFinding) string {
+	if id := strings.TrimSpace(f.ID); id != "" {
+		return "id:" + id
+	}
+	return slug(f.Title)
+}
+
 func upsertFinding(tx *sql.Tx, projectID int64, f ParsedFinding, sourceFile, now string) (int64, error) {
-	key := slug(f.Title)
+	key := findingKey(f)
 	var id int64
 	err := tx.QueryRow("SELECT id FROM findings WHERE project_id = ? AND key = ?", projectID, key).Scan(&id)
 	if err == nil {
 		_, err = tx.Exec(`UPDATE findings SET title = ?, severity = ?, description = ?, resolution = ?,
-			cwe = ?, cvss = ?, source_file = ?, updated_at = ? WHERE id = ?`,
+			cwe = ?, cvss = ?, source_file = ?, archived = 0, updated_at = ? WHERE id = ?`,
 			f.Title, f.Severity, f.Description, f.Resolution, f.CWE, f.CVSS, sourceFile, now, id)
 		return id, err
 	}
@@ -478,14 +531,15 @@ func syncWorkers(workersDir, dbPath string) (SyncStats, error) {
 		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
 			continue
 		}
-		stats.Projects++
 		projName := entry.Name()
 		projDir := filepath.Join(workersDir, projName)
-		projectID, err := upsertProject(tx, projName, projDir, now)
-		if err != nil {
-			return stats, err
-		}
 		parsed, source, err := loadFindings(projDir)
+		if err != nil {
+			log.Printf("sync %s: %v", projName, err)
+			continue
+		}
+		stats.Projects++
+		projectID, err := upsertProject(tx, projName, projDir, now)
 		if err != nil {
 			return stats, err
 		}
@@ -509,11 +563,11 @@ func syncWorkers(workersDir, dbPath string) (SyncStats, error) {
 		}
 		if len(refs) > 0 {
 			marks := strings.TrimRight(strings.Repeat("?,", len(refs)), ",")
-			if _, err := tx.Exec(fmt.Sprintf("DELETE FROM findings WHERE project_id = ? AND id NOT IN (%s)", marks), keep...); err != nil {
+			if _, err := tx.Exec(fmt.Sprintf("UPDATE findings SET archived = 1 WHERE project_id = ? AND id NOT IN (%s)", marks), keep...); err != nil {
 				return stats, err
 			}
 		} else {
-			if _, err := tx.Exec("DELETE FROM findings WHERE project_id = ?", projectID); err != nil {
+			if _, err := tx.Exec("UPDATE findings SET archived = 1 WHERE project_id = ?", projectID); err != nil {
 				return stats, err
 			}
 		}
@@ -529,6 +583,9 @@ func syncWorkers(workersDir, dbPath string) (SyncStats, error) {
 		var relpaths []string
 		err = filepath.WalkDir(projDir, func(path string, d os.DirEntry, walkErr error) error {
 			if walkErr != nil {
+				return nil
+			}
+			if d.Type()&os.ModeSymlink != 0 {
 				return nil
 			}
 			if d.IsDir() {
@@ -551,9 +608,18 @@ func syncWorkers(workersDir, dbPath string) (SyncStats, error) {
 			if kind == "" {
 				kind = "other"
 			}
-			digest := sha256File(path)
-			var fileID int64
-			err = tx.QueryRow("SELECT id FROM files WHERE project_id = ? AND relpath = ?", projectID, relpath).Scan(&fileID)
+			var fileID, oldSize int64
+			var oldMtime float64
+			var oldSHA sql.NullString
+			err = tx.QueryRow("SELECT id, size, mtime, sha256 FROM files WHERE project_id = ? AND relpath = ?",
+				projectID, relpath).Scan(&fileID, &oldSize, &oldMtime, &oldSHA)
+			var digest *string
+			if err == nil && oldSize == size && oldMtime == mtime && oldSHA.Valid {
+				sum := oldSHA.String
+				digest = &sum
+			} else {
+				digest = sha256File(path)
+			}
 			if err == nil {
 				_, err = tx.Exec(`UPDATE files SET path = ?, kind = ?, size = ?, mtime = ?, sha256 = ?,
 					updated_at = ? WHERE id = ?`, path, kind, size, mtime, digest, now, fileID)
@@ -766,7 +832,7 @@ func loadData(dbPath string) (DataResponse, error) {
 	}
 	defer db.Close()
 	rows, err := db.Query(`SELECT p.id, p.name, COALESCE(p.target,''), COUNT(DISTINCT f.id), COUNT(DISTINCT fl.id)
-		FROM projects p LEFT JOIN findings f ON f.project_id = p.id
+		FROM projects p LEFT JOIN findings f ON f.project_id = p.id AND f.archived = 0
 		LEFT JOIN files fl ON fl.project_id = p.id GROUP BY p.id ORDER BY p.name`)
 	if err != nil {
 		return resp, err
@@ -784,7 +850,7 @@ func loadData(dbPath string) (DataResponse, error) {
 	rows, err = db.Query(`SELECT f.id, f.project_id, p.name, f.title, f.severity, f.status, f.status_note,
 		f.description, f.resolution, f.cwe, f.cvss, COALESCE(f.source_file,''),
 		(SELECT COUNT(*) FROM files fl WHERE fl.finding_id = f.id)
-		FROM findings f JOIN projects p ON p.id = f.project_id ORDER BY f.id`)
+		FROM findings f JOIN projects p ON p.id = f.project_id WHERE f.archived = 0 ORDER BY f.id`)
 	if err != nil {
 		return resp, err
 	}
@@ -838,7 +904,7 @@ func loadData(dbPath string) (DataResponse, error) {
 	rows.Close()
 
 	rows, err = db.Query(`SELECT h.id, h.finding_id, h.from_status, h.to_status, h.note, h.changed_at
-		FROM finding_history h ORDER BY h.id DESC`)
+		FROM finding_history h JOIN findings f ON f.id = h.finding_id WHERE f.archived = 0 ORDER BY h.id DESC`)
 	if err != nil {
 		return resp, err
 	}

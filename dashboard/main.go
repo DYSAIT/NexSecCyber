@@ -374,6 +374,9 @@ func snapshotWorkers(dir string) string {
 		if err != nil {
 			return nil
 		}
+		if d.Type()&os.ModeSymlink != 0 {
+			return nil
+		}
 		info, err := d.Info()
 		if err != nil {
 			return nil
@@ -421,7 +424,7 @@ func main() {
 	auth := newAuthManager(username, password)
 
 	if _, err := syncWorkers(*workers, *db); err != nil {
-		log.Fatalf("sync inicial: %v", err)
+		log.Printf("sync inicial: %v", err)
 	}
 	web, err := fs.Sub(embeddedWeb, "web/dist")
 	if err != nil {

@@ -102,7 +102,13 @@ func (a *authManager) newSession() (string, error) {
 	}
 	token := base64.RawURLEncoding.EncodeToString(raw)
 	a.mu.Lock()
-	a.sessions[token] = time.Now().Add(sessionTTL)
+	now := time.Now()
+	for t, exp := range a.sessions {
+		if now.After(exp) {
+			delete(a.sessions, t)
+		}
+	}
+	a.sessions[token] = now.Add(sessionTTL)
 	a.mu.Unlock()
 	return token, nil
 }
