@@ -471,7 +471,11 @@ export default function App() {
     .sort((a, b) => (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9) || a.id - b.id);
 
   const currentFindings = tab === 'files' ? [] : filteredFindings;
-  const selectedFinding = currentFindings.find((f) => f.id === selected) || null;
+  const selectedFinding =
+    currentFindings.find((f) => f.id === selected) ||
+    currentFindings.find((f) => f.severity === 'critical') ||
+    currentFindings[0] ||
+    null;
   const currentFiles =
     tab === 'files' ? inScope.files.filter((f) => !category || fileTool(f) === category) : [];
   const openAllFiles = Boolean(search.trim() || category || project);
@@ -688,7 +692,7 @@ export default function App() {
                       currentFindings.map((f) => (
                         <article
                           key={f.id}
-                          className={`finding sev-${f.severity} ${selected === f.id ? 'selected' : ''}`}
+                          className={`finding sev-${f.severity} ${selectedFinding?.id === f.id ? 'selected' : ''}`}
                           onClick={() => setSelected(f.id)}
                         >
                           <div className="title">
