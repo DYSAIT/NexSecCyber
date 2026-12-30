@@ -1,8 +1,8 @@
-FROM golang:1.27-alpine AS go-tools
+FROM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS go-tools
 RUN GOBIN=/out go install github.com/projectdiscovery/interactsh/cmd/interactsh-client@v1.4.1 \
     && GOBIN=/out go install github.com/lc/gau/v2/cmd/gau@v2.2.4
 
-FROM kalilinux/kali-rolling
+FROM kalilinux/kali-rolling@sha256:571bb05a73488fab96f19728a1d3e9e53a9e64288efcc4bd19bd0a30bdf94373
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -34,7 +34,9 @@ COPY --from=go-tools /out/interactsh-client /usr/local/bin/interactsh-client
 COPY --from=go-tools /out/gau /usr/local/bin/gau
 
 # commix do apt (Kali) está quebrado (ImportError entry_point); usar upstream.
-RUN git clone --depth 1 https://github.com/commixproject/commix.git /opt/commix \
+RUN git init /opt/commix \
+    && git -C /opt/commix fetch --depth 1 https://github.com/commixproject/commix.git e2530c4385fac2a4ca89abea7859a89a58789053 \
+    && git -C /opt/commix checkout FETCH_HEAD \
     && sed -i '1s|.*|#!/usr/bin/env python3|' /opt/commix/commix.py \
     && chmod +x /opt/commix/commix.py \
     && ln -s /opt/commix/commix.py /usr/local/bin/commix

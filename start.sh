@@ -14,10 +14,15 @@ if [[ ! "$answer" =~ ^[Yy][Ee][Ss]$ ]]; then
 fi
 
 [ -f .env ] || { echo "Arquivo .env não encontrado" >&2; exit 1; }
-set -a
-. ./.env
-set +a
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line="${line%$'\r'}"
+  [[ -z "$line" || "$line" == \#* ]] && continue
+  [[ "$line" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] || { echo "Linha inválida no .env (esperado KEY=valor)" >&2; exit 1; }
+  export "$line"
+done < .env
 [ -n "${TARGET:-}" ] || { echo "TARGET não definido no .env" >&2; exit 1; }
+[ -n "${DASHBOARD_PASSWORD:-}" ] || { echo "DASHBOARD_PASSWORD não definido no .env" >&2; exit 1; }
+[ -n "${ZAP_API_KEY:-}" ] || { echo "ZAP_API_KEY não definido no .env" >&2; exit 1; }
 
 HOST=$(printf '%s' "$TARGET" | sed -E 's#^[a-zA-Z][a-zA-Z0-9+.-]*://##; s#/.*$##; s#:[0-9]+$##')
 SLUG=$(printf '%s' "$HOST" | tr -c 'A-Za-z0-9._-' '_')

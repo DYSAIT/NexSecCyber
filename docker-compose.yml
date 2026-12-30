@@ -6,7 +6,7 @@ services:
     tty: true
     working_dir: /work
     volumes:
-      - .:/work
+      - ./workers:/work/workers
     environment:
       - TARGET=${TARGET}
       - EVIDENCE_DIR=${EVIDENCE_DIR:-/work}
@@ -15,8 +15,20 @@ services:
     networks: [pentest]
 
   zap:
-    image: ghcr.io/zaproxy/zaproxy:stable
-    command: zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true -config api.disablekey=true
+    image: ghcr.io/zaproxy/zaproxy:stable@sha256:fe2488fefce791fb4cb8588a19b0a3b055f50c66fb6fb729e0f91e3a2c9d88d8
+    command:
+      - zap.sh
+      - -daemon
+      - -host
+      - 0.0.0.0
+      - -port
+      - "8080"
+      - -config
+      - api.key=${ZAP_API_KEY:?defina ZAP_API_KEY no .env}
+      - -config
+      - api.addrs.addr.name=^(10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|127\.|localhost|zap).*
+      - -config
+      - api.addrs.addr.regex=true
     ports:
       - "127.0.0.1:${ZAP_PORT:-8080}:8080" # proxy + API
     extra_hosts:
@@ -30,6 +42,9 @@ services:
     image: nexseccyber-dashboard:local
     restart: unless-stopped
     command: ["--host", "0.0.0.0", "--port", "8787", "--workers", "/work/workers", "--db", "/data/workers.db"]
+    environment:
+      - DASHBOARD_USER=${DASHBOARD_USER:-admin}
+      - DASHBOARD_PASSWORD=${DASHBOARD_PASSWORD:?defina DASHBOARD_PASSWORD no .env}
     volumes:
       - ./workers:/work/workers:ro
       - dashboard_data:/data
