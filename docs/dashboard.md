@@ -67,11 +67,11 @@ Resposta esperada: container `Up`, HTTP `200` e contagens coerentes com `workers
 `syncWorkers()` (`dashboard/store.go`) varre `workers/` e registra no SQLite:
 
 - `projects` — um por pasta em `workers/`
-- `findings` — achados de `findings.json` (padrão, ver `docs/findings.schema.json`) ou fallback de `RELATORIO.md` (`## Achados`, `### <severidade> — <título>`), com severidade, CWE/CVSS, resolução e status inicial; re-sync remove findings que sumiram da fonte
-- `files` — todas evidências (relpath, tipo, tamanho, mtime, sha256), ligando `evidence` do JSON (ou arquivo citado na descrição) ao finding
-- `finding_history` — histórico de mudanças de status
+- `findings` — achados de `findings.json` (ver `docs/findings.schema.json`) ou fallback de `RELATORIO.md` (`## Achados`, `### <severidade> — <título>`), com severidade (aceita `Alta`/`Média`/`Baixa`/`Crítica` e inglês), CWE/CVSS (score real, sem confundir versão), resolução e status inicial; achados que somem da fonte são arquivados (`archived=1`) e voltam com o mesmo ID/status se reaparecerem
+- `files` — todas evidências (relpath, tipo, tamanho, mtime, sha256), ligando `evidence` do JSON (ou arquivo citado na descrição) ao finding; symlinks são ignorados e o sha256 só é recalculado quando tamanho/mtime mudam
+- `finding_history` — histórico de mudanças de status (exibido só para achados ativos)
 
-Ordem de leitura por projeto: `findings.json` → `RELATORIO.md`. Re-sync preserva status manual; status/anotação do JSON valem só ao criar o finding. Arquivos apagados são removidos do banco.
+Ordem de leitura por projeto: `findings.json` com achados → `RELATORIO.md` (também quando o JSON está vazio) → `findings.json` vazio. Use o campo opcional `id` no JSON para manter status/notas/histórico ao editar o título; sem `id`, a chave deriva do título. Re-sync preserva status manual; status/anotação do JSON valem só ao criar o finding. Arquivos apagados são removidos do banco. Projeto com JSON inválido é logado e ignorado sem afetar os demais; o boot não aborta por erro de sync.
 
 Sync automático: goroutine `watchWorkers` em `dashboard/main.go` varre `workers/` a cada 2s e sincroniza quando aparece projeto/arquivo novo ou mudança; UI atualiza a cada 3s. `POST /api/sync` (com `Content-Type: application/json` e `{}`) força manualmente (sem botão na UI).
 

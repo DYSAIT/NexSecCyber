@@ -41,8 +41,19 @@ openssl rand -hex 16
 - Logout (`POST /api/logout`) remove a sessão no servidor e apaga o cookie.
 - Força bruta: após 5 falhas de login por IP, bloqueio de 5 min (`429` + `Retry-After`).
 - Comparação de usuário/senha em tempo constante (`subtle.ConstantTimeCompare`).
-- Sessões ficam em memória: reiniciar o container invalida todas as sessões (exige novo login).
+- Sessões ficam em memória: reiniciar o container invalida todas as sessões (exige novo login); sessões expiradas são removidas também a cada novo login.
+- O bloqueio por IP é adequado ao uso local; atrás de NAT/rede Docker vários clientes compartilham o IP do gateway e, portanto, o mesmo contador de falhas.
 - Endpoints `/api/*` e `/file` retornam `401` sem sessão válida (exceto `/api/login`, `/api/logout` e `/api/session`).
+
+### Dados e sincronização
+
+- `findings.json` é lido quando contém achados; se estiver vazio (`[]`) ou ausente, o dashboard usa `RELATORIO.md` (`## Achados`).
+- Cada achado pode ter um campo `id` estável; editar o título mantém status, notas e histórico. Sem `id`, a chave é derivada do título.
+- Achados que somem da fonte são **arquivados** (`archived=1`), não excluídos; se voltarem, reaparecem com o mesmo ID, status e histórico.
+- Severidades em português (`Alta`/`Média`/`Baixa`/`Crítica`) são reconhecidas; o CVSS do Markdown ignora o prefixo de versão (`CVSS:3.1/...`) e extrai o score.
+- JSON inválido em um projeto é registrado no log e ignorado; os demais projetos continuam sincronizando.
+- Links simbólicos dentro de `workers/` são ignorados pelo sync; `/file` continua validando caminho resolvido.
+- O hash SHA-256 de cada arquivo só é recalculado quando tamanho ou mtime mudam.
 
 ### Hardening HTTP
 
@@ -86,11 +97,13 @@ Sem key, o ZAP recusa a requisição (`API key incorrect or not supplied`).
   - `golang:1.27-alpine@sha256:8a75a689...`
   - `alpine:3.22@sha256:49340b34...`
 - `commix` fixado no commit `e2530c4385fac2a4ca89abea7859a89a58789053` (clone raso via `git fetch`).
+- Templates do `nuclei` fixados na tag `v10.5.5` (clone raso via `git fetch`).
+- Frontend: `quill` fixado em `2.0.2` (sem vulnerabilidades no `npm audit`); `npm ci` usa o lockfile.
 - Actions do GitHub fixadas por SHA (`actions/checkout`, `actions/setup-go`, `actions/setup-node`).
 
 ## Scripts e CI
 
-- `start.sh` não usa `source .env`: aceita somente linhas `KEY=valor`, ignora vazias/comentários e rejeita linhas inválidas; valida `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`.
+- `start.sh` não usa `source .env`: aceita somente linhas `KEY=valor`, ignora vazias/comentários, remove aspas externas (mesmo comportamento do Compose) e rejeita linhas inválidas; valida `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`.
 - Workflow `.github/workflows/ci.yml` (push/PR em `main`/`develop`): build do frontend, `go test ./...`, `go vet ./...` e `shellcheck start.sh scripts/*.sh`.
 - Workflow `.github/workflows/release.yml`: dispara em tags `v*.*.*`, atualiza `CHANGELOG.md` na `main` e cria GitHub Release.
 
@@ -108,4 +121,10 @@ As avaliações em [`docs/avaliacoes/`](avaliacoes/README.md) são registros his
 | `tools` com escrita no repositório | Feito (monta só `workers/`) |
 | Imagens/actions sem pinning | Feito (digests/SHAs; `commix` por commit) |
 | CI sem testes/lint | Feito (`.github/workflows/ci.yml`) |
-| `start.sh` usando `source` no `.env` | Feito (parser seguro `KEY=valor`) |
+| `start.sh` usando `source` no `.env` | Feito (parser seguro `KEY=valor`, aspas externas removidas) |
+| `findings.json` vazio ignorando `RELATORIO.md` | Feito (fallback para `RELATORIO.md`) |
+| Re-sync apagando histórico de findings | Feito (`id` estável + arquivamento) |
+| Severidade PT e CVSS extraído errado | Feito (`Alta`/`Média`/`Baixa`; score sem versão) |
+| JSON inválido derrubando a sincronização | Feito (projeto isolado e logado; boot não aborta) |
+| Symlinks e hash em todo sync | Feito (symlinks ignorados; hash por mtime/tamanho) |
+| Quill 2.0.3 / templates nuclei sem versão | Feito (`quill@2.0.2`; templates `v10.5.5`) |

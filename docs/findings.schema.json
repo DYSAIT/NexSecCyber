@@ -9,8 +9,13 @@
     "required": ["title", "severity"],
     "additionalProperties": false,
     "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Identificador estável opcional; preserva status/notas/histórico ao editar o título"
+      },
       "title": { "type": "string", "minLength": 1 },
-      "severity": { "enum": ["critical", "high", "medium", "low", "info"] },
+      "severity": { "enum": ["critical", "high", "medium", "low", "info"], "description": "Aceita também rótulos em português (Crítica/Alta/Média/Baixa)" },
       "status": { "enum": ["open", "closed", "re-opened", "risk-accepted"], "default": "open" },
       "cwe": { "type": ["string", "null"], "pattern": "^CWE-[0-9]+$" },
       "cvss": { "type": ["number", "null"], "minimum": 0, "maximum": 10 },

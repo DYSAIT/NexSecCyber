@@ -30,6 +30,7 @@ workers/<projeto>/
 ```json
 [
   {
+    "id": "xss-login",
     "title": "Título objetivo do achado",
     "severity": "medium",
     "status": "open",
@@ -45,6 +46,9 @@ workers/<projeto>/
   }
 ]
 ```
+
+- `id` é opcional e recomendado: use um identificador curto e estável (ex.: `xss-login`). Editar o `title` mantém status, notas e histórico enquanto o `id` não mudar. Sem `id`, a chave é derivada do título. Achados removidos do arquivo são arquivados no banco, não apagados.
+- `findings.json` vazio (`[]`) faz o dashboard ler `RELATORIO.md` como fallback.
 
 ## Template e novo projeto
 

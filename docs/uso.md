@@ -32,7 +32,7 @@ cp .env.example .env
 | `DASHBOARD_PORT` | não | `8787` | Porta local do dashboard |
 | `DASHBOARD_ALLOWED_HOSTS` | não | — | Hosts extras aceitos no header `Host` (vírgula) |
 
-O `.env` é lido linha a linha (`KEY=valor`); comandos dentro do arquivo não são executados.
+O `.env` é lido linha a linha (`KEY=valor`); comandos dentro do arquivo não são executados e aspas externas são removidas (igual ao Compose).
 
 ## Início pelo `start.sh`
 
