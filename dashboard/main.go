@@ -34,21 +34,29 @@ var plainTextExt = map[string]bool{
 }
 
 type server struct {
-	workers     string
-	db          string
-	web         fs.FS
-	extraHosts  map[string]bool
-	logger      *log.Logger
+	workers    string
+	db         string
+	web        fs.FS
+	extraHosts map[string]bool
+	auth       *authManager
+	logger     *log.Logger
 }
 
-func newServer(workers, db string, web fs.FS) *server {
+func newServer(workers, db string, web fs.FS, auth *authManager) *server {
 	extra := map[string]bool{}
 	for _, h := range strings.Split(os.Getenv("DASHBOARD_ALLOWED_HOSTS"), ",") {
 		if h = strings.ToLower(strings.TrimSpace(h)); h != "" {
 			extra[h] = true
 		}
 	}
-	return &server{workers: workers, db: db, web: web, extraHosts: extra, logger: log.New(os.Stderr, "dashboard: ", log.LstdFlags)}
+	return &server{
+		workers:    workers,
+		db:         db,
+		web:        web,
+		extraHosts: extra,
+		auth:       auth,
+		logger:     log.New(os.Stderr, "dashboard: ", log.LstdFlags),
+	}
 }
 
 func hostOnly(value string) string {
@@ -115,6 +123,22 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions && !s.originAllowed(r) {
 		writeError(w, http.StatusForbidden, "origem não permitida")
+		return
+	}
+	if r.URL.Path == "/api/login" && r.Method == http.MethodPost {
+		s.handleLogin(w, r)
+		return
+	}
+	if r.URL.Path == "/api/logout" && r.Method == http.MethodPost {
+		s.handleLogout(w, r)
+		return
+	}
+	if r.URL.Path == "/api/session" && r.Method == http.MethodGet {
+		s.handleSession(w, r)
+		return
+	}
+	if (strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/file") && !s.authenticated(r) {
+		writeError(w, http.StatusUnauthorized, "não autenticado")
 		return
 	}
 	switch {
@@ -386,6 +410,16 @@ func main() {
 	db := flag.String("db", "dashboard/workers.db", "arquivo SQLite")
 	flag.Parse()
 
+	password := os.Getenv("DASHBOARD_PASSWORD")
+	if strings.TrimSpace(password) == "" {
+		log.Fatal("DASHBOARD_PASSWORD não definido")
+	}
+	username := strings.TrimSpace(os.Getenv("DASHBOARD_USER"))
+	if username == "" {
+		username = "admin"
+	}
+	auth := newAuthManager(username, password)
+
 	if _, err := syncWorkers(*workers, *db); err != nil {
 		log.Fatalf("sync inicial: %v", err)
 	}
@@ -398,7 +432,7 @@ func main() {
 	addr := fmt.Sprintf("%s:%d", *host, *port)
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newServer(*workers, *db, web),
+		Handler:           newServer(*workers, *db, web, auth),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	fmt.Printf("dashboard em http://%s (auto-sync ativo)\n", addr)

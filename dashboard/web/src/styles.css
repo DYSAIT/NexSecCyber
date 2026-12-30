@@ -322,3 +322,14 @@
   .filegroup .fname { color:var(--txt); }
   .filegroup .fpath { color:var(--muted); font-size:11px; }
   .filegroup .sz { font-size:11px; }
+
+  .login-wrap { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; }
+  .login-card { width:100%; max-width:360px; display:flex; flex-direction:column; gap:12px;
+    background:var(--window); border:1px solid var(--line); border-radius:16px; padding:26px; }
+  .login-logo { width:56px; height:56px; align-self:center; object-fit:contain; }
+  .login-card h1 { margin:0; font-size:19px; text-align:center; }
+  .login-card label { font-size:12px; color:var(--muted); }
+  .login-card input { width:100%; }
+  .login-card button.primary { border-color:var(--accent); background:#1d2833; color:#fff; }
+  .login-card button:disabled { opacity:.6; cursor:default; }
+  .login-error { color:var(--critical); font-size:12px; }
