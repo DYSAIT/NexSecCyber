@@ -40,11 +40,43 @@ O NexSecCyber reúne em um único laboratório Docker:
 
 ## Requisitos
 
-| Requisito | Versão / observação |
-|---|---|
-| Docker | Com Compose e BuildKit |
-| Bash | Para o `start.sh` |
-| Python | 3.12 (usado pelo container do dashboard) |
+### Obrigatórios
+
+| Requisito | Versão / observação | Verificar |
+|---|---|---|
+| Docker Engine | Com permissão do usuário (`docker ps`) | `docker --version` |
+| Docker Compose | Plugin v2 (`docker compose`) | `docker compose version` |
+| Bash | 4+ (executa o `start.sh`) | `bash --version` |
+| Git | Para clonar e versionar | `git --version` |
+| Portas livres | `8080` (ZAP) e `8787` (dashboard) — ou use `ZAP_PORT`/`DASHBOARD_PORT` | `ss -ltn \| grep -E ':8080\|:8787'` |
+| Espaço em disco | Imagem Kali + `seclists` (alguns GB livres) | `df -h` |
+
+Exemplo de checagem rápida:
+
+```bash
+docker run --rm hello-world && docker compose version && git --version && bash --version | head -1
+```
+
+### Recomendados
+
+| Requisito | Para quê | Exemplo |
+|---|---|---|
+| Python 3.12 | Rodar dashboard local e `dashboard/test_workers_db.py` sem container | `python3 dashboard/app.py` |
+| [OpenCode](https://opencode.ai) (IA recomendada) | Auxilia na configuração, execução e análise dos resultados das ferramentas, além do comando `/release` | `/release` no OpenCode |
+| Modelo de IA pago ou gratuito (*free*) | Funciona com modelos pagos ou gratuitos, conforme provedor disponível no OpenCode | Configurar provedor/modelo no OpenCode (`opencode auth login` ou modelo free) |
+| `curl`/`jq` no host | Testes manuais de API fora do container | `curl -s http://127.0.0.1:8787/api/data \| jq` |
+
+**IA recomendada: [OpenCode](https://opencode.ai)** — ou use a sua IA preferida/usual. O OpenCode suporta modelos **pagos e gratuitos (*free*)**, então funciona também em setup sem custo. Use a IA para auxiliar na configuração do ambiente, na execução dos testes, na análise dos resultados das ferramentas e na preparação de releases (`/release`).
+
+> As ferramentas de pentest (`nmap`, `nikto`, `sqlmap`, `nuclei`, ZAP etc.) ficam **dentro dos containers** e não precisam ser instaladas no host.
+
+Exemplo de uso da IA para preparar release (ver [`docs/RELEASES.md`](docs/RELEASES.md)):
+
+```text
+/release
+```
+
+A IA analisa commits desde a última tag, recomenda `vX.Y.Z`, monta título/descrição estruturada, mostra preview e pede confirmação antes de criar a tag. O push continua manual.
 
 ## Início rápido
 
