@@ -28,9 +28,10 @@ docker compose build tools
 
 O `Dockerfile` separa camadas para builds rápidos:
 
-- **Ferramentas** (`nmap`, `ffuf`, `gobuster`, `wafw00f`, etc.) em uma layer própria.
-- **`seclists`** (~559 MB) isolado em outra layer — mudar a lista de ferramentas não reinstala `seclists`.
+- **`seclists`** (~559 MB) primeiro, em layer própria — mudar ferramentas depois não reinstala `seclists`.
+- **Ferramentas** (`nmap`, `ffuf`, `gobuster`, `wafw00f`, etc.) em layer seguinte.
 - **Cache mounts** BuildKit em `/var/cache/apt` e `/var/lib/apt/lists` — pacotes `.deb` reutilizados entre builds.
+- **`commix`** via clone do GitHub em `/opt/commix` (pacote do apt Kali quebrado, `ImportError entry_point`), symlink `/usr/local/bin/commix` com shebang `python3`.
 - `nuclei -update-templates` em layer própria.
 
-Resultado: rebuild sem mudanças ~1,5 s; adicionar/remover ferramenta não rebaixa `seclists`.
+Resultado: rebuild sem mudanças ~1,5 s; adicionar/remover ferramenta ~6 s quando só a layer final muda (não rebaixa `seclists`).
