@@ -8,9 +8,11 @@
 
 [![Release workflow](https://github.com/DYSAIT/NexSecCyber/actions/workflows/release.yml/badge.svg)](https://github.com/DYSAIT/NexSecCyber/actions/workflows/release.yml)
 [![Latest release](https://img.shields.io/github/v/release/DYSAIT/NexSecCyber?sort=semver)](https://github.com/DYSAIT/NexSecCyber/releases/latest)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![Docker Compose](https://img.shields.io/badge/Docker%20Compose-lab-2496ED?logo=docker&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker%20Compose-lab-2496ED?logo=docker&logoColor=white)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
@@ -36,7 +38,7 @@ O NexSecCyber reúne em um único laboratório Docker:
 
 - **Ferramentas ofensivas** em um container Kali rolling (`nmap`, `nikto`, `sqlmap`, `ffuf`, `nuclei`, `whatweb`, `gobuster`, `feroxbuster`, `httpx-toolkit`, `subfinder`, `dalfox`, `testssl.sh`, `hydra`, `wafw00f`, `commix`, `dnsx`, `naabu`, `katana`, `sslyze` e `seclists`).
 - **OWASP ZAP** em daemon como proxy e API local.
-- **Dashboard próprio** em SQLite, sem banco externo, com sincronização automática das evidências e histórico de achados.
+- **Dashboard próprio** com backend Go + SQLite (`modernc.org/sqlite`, sem CGO), frontend React/Vite e sincronização automática das evidências e histórico de achados.
 
 ## Requisitos
 
@@ -98,7 +100,7 @@ Acesse o dashboard em <http://127.0.0.1:8787>.
 |---|---|---|
 | `tools` | Kali rolling com as ferramentas de pentest e `seclists` | shell em `/work` |
 | `zap` | OWASP ZAP em daemon (proxy + API sem key, bind local) | `127.0.0.1:8080` |
-| `dashboard` | Dashboard local em SQLite que lê `workers/` | `127.0.0.1:8787` |
+| `dashboard` | Dashboard Go + React/SQLite que lê `workers/` | `127.0.0.1:8787` |
 
 Comandos úteis:
 
@@ -127,19 +129,22 @@ ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh  # portas alternativas
 
 ## Dashboard
 
-- Sincronização automática de `workers/` com SQLite local (`dashboard/workers.db` ou volume `dashboard_data`).
-- Achados com severidade, CWE/CVSS, resolução e status (`open`, `closed`, `re-opened`, `risk-accepted`).
-- Histórico de mudanças com anotações em editor WYSIWYG (Quill 2 self-hosted).
+- Backend Go com SQLite local via `modernc.org/sqlite` (sem CGO): sincroniza `workers/` automaticamente (`dashboard/workers.db` ou volume `dashboard_data`).
+- Frontend React 19 + Vite (build em `dashboard/web/`, assets embutidos no binário com `go:embed`), sem CDN.
+- Editor WYSIWYG Quill 2 instalado via npm e empacotado pelo Vite.
+- Achados com severidade, CWE/CVSS, resolução e status (`open`, `closed`, `re-opened`, `risk-accepted`), histórico e anotações.
 - Visualização interna de evidências: Markdown, JSON, código com highlighting, imagens e PDFs.
-- Interface local em `127.0.0.1:8787`, sem CDN e sem dependência de serviços externos.
+- Hardening local: CSP, validação de `Host`/`Origin`, `Content-Type: application/json` em mutações, `/file` com HTML servido como texto puro e path validado.
+- Container multi-stage non-root (`dashboard/Dockerfile`: Node builda React → Go embute `web/dist` → Alpine com UID `10001`).
+- Interface local em `127.0.0.1:8787`, sem dependência de serviços externos.
 
-Stack: Go + SQLite (com `modernc.org/sqlite`, sem CGO) e frontend React/Vite embutido no binário; container multi-stage non-root em `dashboard/Dockerfile`. Suba com `docker compose up -d --build dashboard` e valide em `http://127.0.0.1:8787` (`curl http://127.0.0.1:8787/api/data`). Detalhes, endpoints, hardening e troubleshooting em [docs/dashboard.md](docs/dashboard.md).
+Suba com `docker compose up -d --build dashboard` (ou `./start.sh`) e valide em `http://127.0.0.1:8787` (`curl http://127.0.0.1:8787/api/data`). Endpoints, sync, hardening e troubleshooting em [docs/dashboard.md](docs/dashboard.md).
 
 ## Estrutura do projeto
 
 ```text
 .
-├── dashboard/          backend Go (main.go, store.go), frontend React (web/), Dockerfile e testes
+├── dashboard/          backend Go (main.go, store.go, main_test.go), frontend React/Vite (web/), Dockerfile e .dockerignore
 ├── docs/               documentação de uso, serviços, dashboard, evidências e releases
 ├── scripts/            changelog.sh usado pelo workflow de release
 ├── templates/projeto/  template inicial de relatório, correções e findings.json
@@ -160,6 +165,12 @@ Testes do dashboard (Go, sem framework):
 
 ```bash
 cd dashboard && go test ./...
+```
+
+Build do frontend (React/Vite):
+
+```bash
+cd dashboard/web && npm ci && npm run build
 ```
 
 ## Releases
