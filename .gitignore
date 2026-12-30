@@ -3,3 +3,8 @@ workers/
 dashboard/*.db
 dashboard/*.db-journal
 dashboard/__pycache__/
+dashboard/web/node_modules/
+dashboard/web/dist/
+dashboard/dashboard
+
+!dashboard/web/dist/.gitkeep

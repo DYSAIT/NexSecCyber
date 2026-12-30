@@ -1,0 +1,916 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Quill from 'quill';
+import {
+  SEV, SEV_RANK, SEV_LABEL, SEV_COLOR, ST_COLOR,
+  esc, fmtTime, size, fileLink, toolLabel, toolOrder, fileTool, fileRest,
+  renderMarkdown, highlight, formatText, langForExt,
+  sanitizeNoteHtml, renderNote, noteToEditorHtml,
+} from './utils.js';
+
+const IMG_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
+
+function FileGroups({ files, openAll, scope, openMap, setOpenMap, onOpenFile }) {
+  if (!files.length) return <div className="empty">Nenhum arquivo.</div>;
+  const groups = {};
+  for (const f of files) (groups[fileTool(f)] ||= []).push(f);
+  const ordered = Object.entries(groups).sort(
+    (a, b) => toolOrder(a[0]) - toolOrder(b[0]) || a[0].localeCompare(b[0]),
+  );
+  return ordered.map(([tool, list]) => {
+    const key = `${scope}:${tool}`;
+    const isOpen = openMap.has(key) ? openMap.get(key) : openAll;
+    return (
+      <details
+        key={key}
+        className="filegroup"
+        data-key={key}
+        open={isOpen}
+        onToggle={(e) => {
+          const open = e.currentTarget.open;
+          setOpenMap((prev) => {
+            if (prev.get(key) === open) return prev;
+            const next = new Map(prev);
+            next.set(key, open);
+            return next;
+          });
+        }}
+      >
+        <summary>
+          <span>{toolLabel(tool)}</span>
+          <span>{list.length}</span>
+        </summary>
+        {list.map((f) => {
+          const rest = fileRest(f);
+          const cut = rest.lastIndexOf('/');
+          const path = cut >= 0 ? rest.slice(0, cut + 1) : '';
+          const name = rest.slice(cut + 1);
+          const href = fileLink(f);
+          return (
+            <a
+              key={f.id}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+                e.preventDefault();
+                onOpenFile(href, name || f.relpath);
+              }}
+            >
+              <span>
+                {f.finding_id ? '↳ ' : ''}
+                {f.project}/{path ? <span className="fpath">{path}</span> : null}
+                <span className="fname">{name}</span>
+              </span>
+              <span className="sz">
+                {f.kind} · {size(f.size)}
+              </span>
+            </a>
+          );
+        })}
+      </details>
+    );
+  });
+}
+
+function Spark({ files }) {
+  const days = 10;
+  const now = new Date();
+  now.setHours(23, 59, 59, 999);
+  const buckets = [];
+  const labels = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    d.setHours(0, 0, 0, 0);
+    buckets.push(0);
+    labels.push(d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }));
+  }
+  files.forEach((f) => {
+    const t = (f.mtime || 0) * 1000;
+    if (!t) return;
+    const idx = days - 1 - Math.floor((now - t) / 86400000);
+    if (idx >= 0 && idx < days) buckets[idx]++;
+  });
+  const max = Math.max(1, ...buckets);
+  const W = 260, H = 90, padX = 8, padY = 8;
+  const stepX = (W - padX * 2) / Math.max(1, days - 1);
+  const chartBottom = H - padY - 10;
+  const pts = buckets.map((v, i) => [padX + i * stepX, chartBottom - (v / max) * (chartBottom - padY)]);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = line + ` L${pts[pts.length - 1][0].toFixed(1)} ${chartBottom} L${pts[0][0].toFixed(1)} ${chartBottom} Z`;
+  const grid = [0, 0.5, 1].map((r) => {
+    const y = (padY + r * (chartBottom - padY)).toFixed(1);
+    return <line key={r} className="gridline" x1={padX} x2={W - padX} y1={y} y2={y} />;
+  });
+  return (
+    <svg className="spark" viewBox="0 0 260 90" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#35b6d6" />
+          <stop offset="100%" stopColor="#0b1016" />
+        </linearGradient>
+      </defs>
+      {grid}
+      <path className="area" d={area} />
+      <path className="line" d={line} />
+      {pts.map((p, i) =>
+        buckets[i] ? <circle key={i} cx={p[0]} cy={p[1]} r="2.5" fill="#5fd6f2" /> : null,
+      )}
+      {pts.map((p, i) =>
+        i % 2 === 0 ? (
+          <text key={i} x={p[0]} y={H - 1} textAnchor="middle">
+            {labels[i]}
+          </text>
+        ) : null,
+      )}
+    </svg>
+  );
+}
+
+function NoteModal({ finding, history, onClose, onSaved }) {
+  const editorRef = useRef(null);
+  const quillRef = useRef(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!editorRef.current) return undefined;
+    const quill = new Quill(editorRef.current, {
+      theme: 'snow',
+      placeholder: 'Digite a anotação ou mensagem…',
+      modules: {
+        toolbar: [
+          [{ header: [2, 3, false] }],
+          ['bold', 'italic', 'underline'],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          ['blockquote', 'code-block'],
+          ['link', 'clean'],
+        ],
+      },
+      formats: ['header', 'bold', 'italic', 'underline', 'list', 'bullet', 'blockquote', 'code-block', 'link'],
+    });
+    quillRef.current = quill;
+    if (history && history.note) quill.clipboard.dangerouslyPasteHTML(noteToEditorHtml(history.note));
+    quill.focus();
+    const onKey = (e) => {
+      const mod = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+      if ((e.key === 'Enter' && mod) || (mod && k === 's')) {
+        e.preventDefault();
+        if (!saving) document.getElementById('noteSave')?.click();
+      }
+    };
+    quill.root.addEventListener('keydown', onKey);
+    return () => {
+      quill.root.removeEventListener('keydown', onKey);
+      quillRef.current = null;
+      if (editorRef.current) editorRef.current.innerHTML = '';
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const save = async () => {
+    const q = quillRef.current;
+    if (!q || !q.getText().trim() || saving) return;
+    const note = sanitizeNoteHtml(q.getSemanticHTML().trim());
+    setSaving(true);
+    try {
+      const res = history
+        ? await fetch(`/api/history/${history.id}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ note }),
+          })
+        : await fetch(`/api/findings/${finding.id}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: finding.status, note, note_only: true }),
+          });
+      if (!res.ok) {
+        setSaving(false);
+        return;
+      }
+      onSaved();
+    } catch {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="modal">
+      <div className="modal-box note-box" role="dialog" aria-modal="true" aria-label="Editor de anotação">
+        <div className="modal-head">
+          <b>{history ? 'Editar anotação' : 'Nova anotação'}</b>
+          <button className="close-x" type="button" title="Fechar" aria-label="Fechar" onClick={onClose}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+        </div>
+        <div className="note-body">
+          <div id="noteEditor" ref={editorRef} />
+        </div>
+        <div className="note-foot">
+          <button type="button" onClick={onClose}>
+            Cancelar
+          </button>
+          <button id="noteSave" type="button" className="primary" disabled={saving} onClick={save}>
+            {history ? 'Salvar' : 'Registrar'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FileModal({ url, title, onClose }) {
+  const path = (new URL(url, location.href).searchParams.get('path') || title || '').toLowerCase();
+  const ext = path.includes('.') ? path.slice(path.lastIndexOf('.') + 1) : '';
+  const isImage = IMG_EXT.includes(ext);
+  const isPdf = ext === 'pdf';
+  const [state, setState] = useState({ status: 'loading', text: '' });
+
+  useEffect(() => {
+    if (isImage || isPdf) return undefined;
+    let alive = true;
+    fetch(url)
+      .then(async (res) => {
+        if (!alive) return;
+        if (!res.ok) {
+          setState({ status: 'error', text: `Erro ${res.status} ao abrir arquivo.` });
+          return;
+        }
+        const text = await res.text();
+        if (!alive) return;
+        if (!text) {
+          setState({ status: 'empty', text: '' });
+          return;
+        }
+        setState({ status: 'ready', text });
+      })
+      .catch(() => {
+        if (alive) setState({ status: 'error', text: 'Falha ao carregar arquivo.' });
+      });
+    return () => {
+      alive = false;
+    };
+  }, [url, isImage, isPdf]);
+
+  let body;
+  if (isImage) body = <img src={url} alt={title || ''} />;
+  else if (isPdf) body = <iframe src={url} title={title || 'PDF'} />;
+  else if (state.status === 'loading') body = <div className="empty">Carregando…</div>;
+  else if (state.status === 'error') body = <div className="empty">{state.text}</div>;
+  else if (state.status === 'empty') body = <div className="empty">Arquivo vazio.</div>;
+  else if (ext === 'md' || ext === 'markdown')
+    body = <div dangerouslySetInnerHTML={{ __html: renderMarkdown(state.text) }} />;
+  else if (langForExt(ext))
+    body = (
+      <pre className="code">
+        <code dangerouslySetInnerHTML={{ __html: highlight(formatText(state.text, ext), langForExt(ext)) }} />
+      </pre>
+    );
+  else body = <pre>{state.text}</pre>;
+
+  return (
+    <div className="modal">
+      <div className="modal-box" role="dialog" aria-modal="true" aria-label="Visualizar arquivo">
+        <div className="modal-head">
+          <b>{title || url}</b>
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            Abrir em nova aba
+          </a>
+          <button type="button" onClick={onClose}>
+            Fechar
+          </button>
+        </div>
+        <div className="modal-body">{body}</div>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [data, setData] = useState(null);
+  const dataRef = useRef(null);
+  const lastRawRef = useRef('');
+  const [live, setLive] = useState('');
+  const [search, setSearch] = useState('');
+  const [project, setProject] = useState('');
+  const [status, setStatus] = useState('');
+  const [category, setCategory] = useState('');
+  const [tab, setTab] = useState('findings');
+  const [selected, setSelected] = useState(null);
+  const [sevFilter, setSevFilter] = useState('');
+  const [openMap, setOpenMap] = useState(() => new Map());
+  const [railOpen, setRailOpen] = useState(() => {
+    try {
+      return localStorage.getItem('railOpen') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const [activityOpen, setActivityOpen] = useState(true);
+  const [fileModal, setFileModal] = useState(null);
+  const [noteModal, setNoteModal] = useState(null);
+
+  const load = useCallback(async (force = false) => {
+    try {
+      const res = await fetch('/api/data');
+      if (!res.ok) return;
+      const raw = await res.text();
+      setLive(' auto-sync ' + new Date().toLocaleTimeString('pt-BR'));
+      if (!force && dataRef.current && raw === lastRawRef.current) return;
+      lastRawRef.current = raw;
+      const parsed = JSON.parse(raw);
+      dataRef.current = parsed;
+      setData(parsed);
+    } catch {
+      /* mantém último estado em caso de erro transitório */
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+    const id = setInterval(() => {
+      if (!document.hidden) load();
+    }, 3000);
+    return () => clearInterval(id);
+  }, [load]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (noteModal) setNoteModal(null);
+      else if (fileModal) setFileModal(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [noteModal, fileModal]);
+
+  useEffect(() => {
+    document.querySelector('.app')?.classList.toggle('rail-open', railOpen);
+    try {
+      localStorage.setItem('railOpen', railOpen ? '1' : '0');
+    } catch {}
+  }, [railOpen]);
+
+  const tools = useMemo(() => {
+    if (!data) return [];
+    return [...new Set(data.files.map(fileTool))].sort(
+      (a, b) => toolOrder(a) - toolOrder(b) || a.localeCompare(b),
+    );
+  }, [data]);
+
+  useEffect(() => {
+    if (data && !tools.includes(category) && category) setCategory('');
+  }, [data, tools, category]);
+
+  const inScope = useMemo(() => {
+    if (!data) return { findings: [], files: [] };
+    const q = search.trim().toLowerCase();
+    const findings = data.findings.filter(
+      (f) =>
+        (!project || f.project === project) &&
+        (!q ||
+          (f.title + ' ' + (f.description || '') + ' ' + (f.cwe || '') + ' ' + f.project)
+            .toLowerCase()
+            .includes(q)),
+    );
+    const files = data.files.filter(
+      (f) =>
+        (!project || f.project === project) &&
+        (!q || (f.relpath + ' ' + f.project).toLowerCase().includes(q)),
+    );
+    return { findings, files };
+  }, [data, project, search]);
+
+  if (!data) {
+    return <div className="empty">Carregando…</div>;
+  }
+
+  const sevCounts = Object.fromEntries(SEV.map((k) => [k, inScope.findings.filter((f) => f.severity === k).length]));
+  const totalForDonut = inScope.findings.length || 1;
+  let acc = 0;
+  const sevStops = [];
+  for (const k of SEV) {
+    const c = sevCounts[k];
+    if (!c) continue;
+    const from = (acc / totalForDonut) * 360;
+    const to = ((acc + c) / totalForDonut) * 360;
+    sevStops.push(`${SEV_COLOR[k]} ${from}deg ${to}deg`);
+    acc += c;
+  }
+  const sevDonutStyle = {
+    background: sevStops.length ? `conic-gradient(${sevStops.join(',')})` : 'conic-gradient(#26303b 0 360deg)',
+  };
+
+  const stCounts = Object.fromEntries(
+    data.statuses.map((k) => [k, inScope.findings.filter((f) => f.status === k).length]),
+  );
+  const resolved = (stCounts.closed || 0) + (stCounts['risk-accepted'] || 0);
+  const pct = inScope.findings.length ? Math.round((resolved / inScope.findings.length) * 100) : 0;
+  let acc2 = 0;
+  const stStops = [];
+  for (const k of data.statuses) {
+    const c = stCounts[k] || 0;
+    if (!c) continue;
+    const from = (acc2 / totalForDonut) * 360;
+    const to = ((acc2 + c) / totalForDonut) * 360;
+    stStops.push(`${ST_COLOR[k]} ${from}deg ${to}deg`);
+    acc2 += c;
+  }
+  const stDonutStyle = {
+    background: stStops.length ? `conic-gradient(${stStops.join(',')})` : 'conic-gradient(#26303b 0 360deg)',
+  };
+
+  const openCount = (stCounts.open || 0) + (stCounts['re-opened'] || 0);
+  const kinds = {};
+  inScope.files.forEach((f) => {
+    kinds[f.kind] = (kinds[f.kind] || 0) + 1;
+  });
+  const kindEntries = Object.entries(kinds).sort((a, b) => b[1] - a[1]);
+  const shownKinds = kindEntries.slice(0, 6);
+
+  const filteredFindings = inScope.findings
+    .filter((f) => (!status || f.status === status) && (!sevFilter || f.severity === sevFilter))
+    .sort((a, b) => (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9) || a.id - b.id);
+
+  const currentFindings = tab === 'files' ? [] : filteredFindings;
+  const selectedFinding = currentFindings.find((f) => f.id === selected) || null;
+  const currentFiles =
+    tab === 'files' ? inScope.files.filter((f) => !category || fileTool(f) === category) : [];
+  const openAllFiles = Boolean(search.trim() || category || project);
+  const countLabel =
+    tab === 'files' ? `${currentFiles.length} arquivos` : `${currentFindings.length} vulnerabilidade(s)`;
+
+  const changeStatus = async (id, newStatus) => {
+    await fetch(`/api/findings/${id}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: newStatus }),
+    });
+    await load(true);
+  };
+
+  const deleteHistory = async (id) => {
+    if (!confirm('Excluir esta entrada do histórico?')) return;
+    const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+    if (res.ok) await load(true);
+  };
+
+  const openFile = (url, title) => setFileModal({ url, title });
+  const historyFor = (fid) => (data.history || []).filter((h) => h.finding_id === fid);
+
+  const renderHistory = (fid) => {
+    const items = historyFor(fid);
+    if (!items.length) return <span className="meta">Sem alterações registradas.</span>;
+    return items.map((h) => {
+      const change =
+        h.from_status === h.to_status ? (
+          <span className={`badge b-${h.to_status}`}>{h.to_status}</span>
+        ) : (
+          <>
+            <span className={`badge b-${h.from_status || 'open'}`}>{h.from_status || '—'}</span> →{' '}
+            <span className={`badge b-${h.to_status}`}>{h.to_status}</span>
+          </>
+        );
+      return (
+        <div key={h.id} className="hist-item">
+          <div className="hist-top">
+            {change}
+            <time className="hist-time" dateTime={h.changed_at} title={h.changed_at}>
+              {fmtTime(h.changed_at)}
+            </time>
+          </div>
+          {h.note ? (
+            <div className="hist-note" dangerouslySetInnerHTML={{ __html: renderNote(h.note) }} />
+          ) : null}
+          <div className="hist-actions">
+            {h.note ? (
+              <button type="button" onClick={() => setNoteModal({ finding: selectedFinding || data.findings.find((f) => f.id === fid), history: h })}>
+                Editar
+              </button>
+            ) : null}
+            <button type="button" onClick={() => deleteHistory(h.id)}>
+              Excluir
+            </button>
+          </div>
+        </div>
+      );
+    });
+  };
+
+  return (
+    <>
+      <div className={`app ${railOpen ? 'rail-open' : ''}`}>
+        <nav className="rail" aria-label="Navegação principal">
+          <div className="rail-head">
+            <div className="logo" aria-hidden="true">
+              <img src="/logo.png" alt="" />
+            </div>
+            <span className="rail-name" title="NexSecCyber">
+              NexSecCyber
+            </span>
+            <button
+              className="rail-toggle"
+              type="button"
+              title={railOpen ? 'Recolher menu' : 'Abrir menu'}
+              aria-label={railOpen ? 'Recolher menu' : 'Abrir menu'}
+              aria-expanded={railOpen}
+              onClick={() => setRailOpen((v) => !v)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M9 4v16" />
+                <path className="arrow-open" d="m14 9 3 3-3 3" />
+                <path className="arrow-close" d="m16 15-3-3 3-3" />
+              </svg>
+            </button>
+          </div>
+          <button
+            className={tab === 'findings' ? 'active' : ''}
+            type="button"
+            title="Vulnerabilidades"
+            aria-label="Vulnerabilidades"
+            onClick={() => setTab('findings')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z" />
+              <path d="M12 8v5M9.5 10.5h5" />
+            </svg>
+            <span className="nav-label">Vulnerabilidades</span>
+          </button>
+          <button
+            className={tab === 'files' ? 'active' : ''}
+            type="button"
+            title="Evidências"
+            aria-label="Evidências"
+            onClick={() => setTab('files')}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+            </svg>
+            <span className="nav-label">Evidências</span>
+          </button>
+        </nav>
+
+        <section className="main">
+          <div className="topbar">
+            <div className="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b98a8" strokeWidth="2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                aria-label="Buscar vulnerabilidades e evidências"
+                placeholder="Buscar título, CWE, descrição, arquivo…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <select
+              aria-label="Selecionar worker"
+              value={project}
+              onChange={(e) => {
+                setSelected(null);
+                setProject(e.target.value);
+              }}
+            >
+              <option value="">Todos os workers</option>
+              {data.projects.map((p) => (
+                <option key={p.id} value={p.name}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <div className="topright">
+              <select aria-label="Filtrar por status" value={status} onChange={(e) => setStatus(e.target.value)}>
+                <option value="">Todos os status</option>
+                {data.statuses.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="Filtrar por categoria"
+                style={{ display: tab === 'files' ? '' : 'none' }}
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="">Todas as categorias</option>
+                {tools.map((t) => (
+                  <option key={t} value={t}>
+                    {toolLabel(t)}
+                  </option>
+                ))}
+              </select>
+              <span className="pill">
+                <span className="dot" />
+                {live}
+              </span>
+            </div>
+          </div>
+
+          <div className="overview-layout">
+            <div className="overview-main">
+              <div className="card">
+                <h3>
+                  <span>
+                    Vulnerabilidades <small>{countLabel}</small>
+                  </span>
+                  <span className="seg">
+                    <button
+                      className={tab === 'findings' ? 'active' : ''}
+                      type="button"
+                      title="Vulnerabilidades"
+                      aria-label="Vulnerabilidades"
+                      onClick={() => setTab('findings')}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z" />
+                        <path d="M12 8v5M9.5 10.5h5" />
+                      </svg>
+                      <span>Vulnerabilidades</span>
+                    </button>
+                    <button
+                      className={tab === 'files' ? 'active' : ''}
+                      type="button"
+                      title="Evidências"
+                      aria-label="Evidências"
+                      onClick={() => setTab('files')}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+                      </svg>
+                      <span>Evidências</span>
+                    </button>
+                  </span>
+                </h3>
+                <div className="findings-layout" style={{ display: tab === 'files' ? 'none' : '' }}>
+                  <div className="list">
+                    {currentFindings.length ? (
+                      currentFindings.map((f) => (
+                        <article
+                          key={f.id}
+                          className={`finding sev-${f.severity} ${selected === f.id ? 'selected' : ''}`}
+                          onClick={() => setSelected(f.id)}
+                        >
+                          <div className="title">
+                            <span className="fid">#{f.id}</span> {f.title}
+                          </div>
+                          <div className="top">
+                            <span className={`badge b-${f.severity}`}>{f.severity}</span>
+                            <span className={`badge b-${f.status}`}>{f.status}</span>
+                          </div>
+                          <div className="meta">
+                            <span>{f.project}</span>
+                            {f.cwe ? <span>{f.cwe}</span> : null}
+                            {f.cvss != null ? <span>CVSS {f.cvss}</span> : null}
+                            <span>{f.evidence_count} evidência(s)</span>
+                          </div>
+                        </article>
+                      ))
+                    ) : (
+                      <div className="empty">Nenhuma vulnerabilidade com esses filtros.</div>
+                    )}
+                  </div>
+                  <aside className="panel detail" data-sev={selectedFinding ? selectedFinding.severity : undefined}>
+                    {selectedFinding ? (
+                      <>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          <span className={`badge b-${selectedFinding.severity}`}>{selectedFinding.severity}</span>
+                          <span className={`badge b-${selectedFinding.status}`}>{selectedFinding.status}</span>
+                        </div>
+                        <h2>
+                          #{selectedFinding.id} {selectedFinding.title}
+                        </h2>
+                        <div className="dmeta">
+                          <span>{selectedFinding.project}</span>
+                          {selectedFinding.cwe ? <span>{selectedFinding.cwe}</span> : null}
+                          {selectedFinding.cvss != null ? <span>CVSS {selectedFinding.cvss}</span> : null}
+                          {selectedFinding.source_file ? <span>fonte: {selectedFinding.source_file}</span> : null}
+                        </div>
+                        <div className="section">
+                          <h4>Status</h4>
+                          <div className="status-row">
+                            {data.statuses.map((s) => (
+                              <button
+                                key={s}
+                                type="button"
+                                className={selectedFinding.status === s ? 'active' : ''}
+                                onClick={() => changeStatus(selectedFinding.id, s)}
+                              >
+                                {s}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="section">
+                          <h4>Descrição</h4>
+                          <pre>{selectedFinding.description || '(sem descrição)'}</pre>
+                        </div>
+                        {selectedFinding.resolution ? (
+                          <div className="section">
+                            <h4>Resolução</h4>
+                            <pre className="resolution">{selectedFinding.resolution}</pre>
+                          </div>
+                        ) : null}
+                        <div className="section">
+                          <h4>Evidências ({data.files.filter((x) => x.finding_id === selectedFinding.id).length})</h4>
+                          <div className="files">
+                            {data.files.some((x) => x.finding_id === selectedFinding.id) ? (
+                              <FileGroups
+                                files={data.files.filter((x) => x.finding_id === selectedFinding.id)}
+                                openAll
+                                scope="detail"
+                                openMap={openMap}
+                                setOpenMap={setOpenMap}
+                                onOpenFile={openFile}
+                              />
+                            ) : (
+                              <span className="meta">Nenhum arquivo vinculado diretamente.</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="section">
+                          <h4>
+                            <span>Histórico ({historyFor(selectedFinding.id).length})</span>
+                            <button
+                              className="collapse-btn hist-add-btn"
+                              type="button"
+                              title="Registrar anotação"
+                              aria-label="Registrar anotação"
+                              onClick={() => setNoteModal({ finding: selectedFinding, history: null })}
+                            >
+                              <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M21 15a2 2 0 0 1-2 2H8l-4 3V5a2 2 0 0 1 2-2h6" />
+                                <path d="M17 3v6M14 6h6" />
+                              </svg>
+                            </button>
+                          </h4>
+                          <div className="history">{renderHistory(selectedFinding.id)}</div>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="empty">Selecione uma vulnerabilidade para ver detalhes e evidências.</div>
+                    )}
+                  </aside>
+                </div>
+                <div style={{ display: tab === 'files' ? '' : 'none' }} className="panel">
+                  <div className="files" style={{ maxHeight: '100%', overflow: 'auto' }}>
+                    <FileGroups
+                      files={currentFiles}
+                      openAll={openAllFiles}
+                      scope="files"
+                      openMap={openMap}
+                      setOpenMap={setOpenMap}
+                      onOpenFile={openFile}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside className="charts-side">
+              <div className="card resumo">
+                <h3>
+                  Resumo <small>{new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</small>
+                </h3>
+                <div className="big">{openCount}</div>
+                <div className="muted">vulnerabilidades abertas</div>
+                <div className="sev-strip">
+                  {SEV.map((k) => (
+                    <div
+                      key={k}
+                      className={`sev ${k} ${sevFilter === k ? 'active' : ''}`}
+                      onClick={() => setSevFilter(sevFilter === k ? '' : k)}
+                    >
+                      <b>{sevCounts[k]}</b>
+                      <small>{SEV_LABEL[k]}</small>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="card">
+                <h3>
+                  Arquivos <small>evidências</small>
+                </h3>
+                <div className="big">{inScope.files.length}</div>
+                <div className="filekinds">
+                  {shownKinds.length ? (
+                    shownKinds.map(([k, v]) => (
+                      <span key={k}>
+                        {k}
+                        <b>{v}</b>
+                      </span>
+                    ))
+                  ) : (
+                    <span>—</span>
+                  )}
+                  {kindEntries.length > shownKinds.length ? (
+                    <span
+                      className="more"
+                      title={kindEntries
+                        .slice(shownKinds.length)
+                        .map(([k, v]) => `${k} ${v}`)
+                        .join(', ')}
+                    >
+                      +{kindEntries.length - shownKinds.length} tipos
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+              <div className="card chartcard">
+                <h3>
+                  Severidade{' '}
+                  <small>
+                    {inScope.findings.length} vulnerabilidade(s)
+                    {sevFilter ? ` · filtro: ${SEV_LABEL[sevFilter]}` : ''}
+                  </small>
+                </h3>
+                <div className="donut-wrap">
+                  <div className="donut" style={sevDonutStyle}>
+                    <div className="center">
+                      <b>{inScope.findings.length}</b>
+                    </div>
+                  </div>
+                  <div className="legend">
+                    {SEV.map((k) => (
+                      <div key={k} className="item">
+                        <span className="sw" style={{ background: SEV_COLOR[k] }} />
+                        {SEV_LABEL[k]}
+                        <span>{sevCounts[k]}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="card chartcard">
+                <h3>
+                  Progresso <small>{pct}% resolvido</small>
+                </h3>
+                <div className="donut-wrap">
+                  <div className="donut" style={stDonutStyle}>
+                    <div className="center">
+                      <b>{pct}%</b>
+                    </div>
+                  </div>
+                  <div className="legend">
+                    {data.statuses.map((k) => (
+                      <div key={k} className="item">
+                        <span className="sw" style={{ background: ST_COLOR[k] }} />
+                        {k}
+                        <span>{stCounts[k] || 0}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div className="card chartcard activity-card">
+                <h3>
+                  <span>
+                    Atividade <small>{inScope.files.length} arquivos · últimos 10 dias</small>
+                  </span>
+                  <button
+                    className="collapse-btn"
+                    type="button"
+                    aria-expanded={activityOpen}
+                    title={activityOpen ? 'Ocultar atividade' : 'Mostrar atividade'}
+                    onClick={() => setActivityOpen((v) => !v)}
+                  >
+                    <svg viewBox="0 0 24 24">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+                </h3>
+                <div hidden={!activityOpen}>
+                  <Spark files={inScope.files} />
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+
+      {fileModal ? <FileModal url={fileModal.url} title={fileModal.title} onClose={() => setFileModal(null)} /> : null}
+      {noteModal ? (
+        <NoteModal
+          key={noteModal.history ? `h${noteModal.history.id}` : `f${noteModal.finding.id}`}
+          finding={noteModal.finding}
+          history={noteModal.history}
+          onClose={() => setNoteModal(null)}
+          onSaved={() => {
+            setNoteModal(null);
+            load(true);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}

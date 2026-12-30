@@ -7,11 +7,11 @@ docker --version
 docker compose version
 git --version
 bash --version | head -1
-python3 --version        # recomendado (dashboard/testes locais)
+go version               # recomendado (dashboard/testes locais)
 opencode --version       # recomendado (IA para configuracao, execucao, resultados e /release)
 ```
 
-Requisitos obrigatórios: Docker Engine + Compose v2, Bash 4+, Git, portas `8080`/`8787` livres (ou `ZAP_PORT`/`DASHBOARD_PORT`) e espaço em disco para a imagem Kali + `seclists`. Recomendados: Python 3.12, **OpenCode como IA recomendada (ou sua IA preferida/usual)** com modelo pago ou gratuito (*free*) — auxilia na configuração, execução e análise dos resultados das ferramentas —, `curl`/`jq`. Ferramentas de pentest rodam nos containers.
+Requisitos obrigatórios: Docker Engine + Compose v2, Bash 4+, Git, portas `8080`/`8787` livres (ou `ZAP_PORT`/`DASHBOARD_PORT`) e espaço em disco para a imagem Kali + `seclists`. Recomendados: Go 1.27 + Node 24 (dashboard local), **OpenCode como IA recomendada (ou sua IA preferida/usual)** com modelo pago ou gratuito (*free*) — auxilia na configuração, execução e análise dos resultados das ferramentas —, `curl`/`jq`. Ferramentas de pentest rodam nos containers.
 
 ## Início pelo `start.sh`
 
@@ -24,7 +24,7 @@ O fluxo do script:
 1. Exibe o aviso legal de uso autorizado e pergunta `Você possui autorização formal para testar o alvo? [Yes/No]:`. Só `Yes` (maiúsculas/minúsculas indiferentes) prossegue; qualquer outra resposta cancela com código 1.
 2. Lê `.env` e exige `TARGET` definido.
 3. Cria `workers/<host-do-alvo>/`, copia o template de `templates/projeto/` (arquivos existentes não são sobrescritos) e registra data/hora UTC, alvo, operador e `confirmacao=Yes` em `workers/<alvo>/.aceite-autorizacao.log`.
-4. Sobe `zap` e `dashboard` e abre o shell interativo no container `tools`, com `EVIDENCE_DIR=/work/workers/<host>`.
+4. Sobe `zap` e `dashboard` com `docker compose up -d --build zap dashboard` (rebuilda a imagem do dashboard a cada execução, garantindo Go/React atuais) e abre o shell interativo no container `tools`, com `EVIDENCE_DIR=/work/workers/<host>`.
 
 Portas do host ocupadas? Sobrescreva via variáveis de ambiente (o compose também as usa):
 
@@ -38,12 +38,13 @@ ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh
 # shell interativo avulso
 docker compose run --rm tools
 
-# subir/derrubar só os serviços
-docker compose up -d zap dashboard
+# subir/derrubar só os serviços (--build garante dashboard atualizado)
+docker compose up -d --build zap dashboard
 docker compose down
 
 # rebuild da imagem tools
 docker compose build tools
+docker compose build dashboard
 ```
 
 ## Exemplos de uso (alvos locais/autorizados)
