@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.2.2] - 2026-12-30
+- docs(readme): enxuga documentação e mantém apenas o essencial (d067b58)
+- ci(release): sincroniza develop com main após release (afdb444)
+- docs: atualiza CHANGELOG v0.2.1 (7fd003f)
+- docs: atualiza CHANGELOG v0.2.0 (50be22f)
+
 ## [v0.2.1] - 2026-12-30
 - docs(readme): atualiza stack Go + React e remove referências antigas (b68b17f)
 
