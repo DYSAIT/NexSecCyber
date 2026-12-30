@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.3.5] - 2026-12-30
+- docs(release): ignora commits de CHANGELOG nas notas (5173055)
+- docs: atualiza CHANGELOG v0.3.4 (31cc174)
+
 ## [v0.3.4] - 2026-12-30
 - docs(release): remove repeticao da versao nas notas (d20e57d)
 - docs: atualiza CHANGELOG v0.3.3 (6a78348)
