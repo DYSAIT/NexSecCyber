@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.4.0] - 2026-12-30
+- docs: documenta seguranca e operacao (785ec5d)
+- chore(security): hardening de ZAP, containers, env e CI (8b3be01)
+- feat(dashboard): adiciona login com sessao e logout (4da266e)
+- docs: adiciona regra de iniciar implementacao em develop (5fe885c)
+- docs: atualiza CHANGELOG v0.3.5 (02ce65b)
+
 ## [v0.3.5] - 2026-12-30
 - docs(release): ignora commits de CHANGELOG nas notas (5173055)
 - docs: atualiza CHANGELOG v0.3.4 (31cc174)
