@@ -155,6 +155,21 @@ func TestParsing(t *testing.T) {
 	}
 }
 
+func TestTemplatePlaceholderIgnored(t *testing.T) {
+	md, err := os.ReadFile("../templates/projeto/RELATORIO.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if items := parseFindingsMarkdown(string(md)); len(items) != 0 {
+		t.Fatalf("template gerou achado falso: %+v", items)
+	}
+	md = []byte("## Achados\n### <Severidade> — <título do achado>\n\n### Alta — Real\nCWE-79 CVSS: 9.8\n")
+	items := parseFindingsMarkdown(string(md))
+	if len(items) != 1 || items[0].Title != "Real" || items[0].Severity != "high" {
+		t.Fatalf("achados inesperados: %+v", items)
+	}
+}
+
 func TestFindingsFallbackAndIsolation(t *testing.T) {
 	root := t.TempDir()
 	workers := filepath.Join(root, "workers")

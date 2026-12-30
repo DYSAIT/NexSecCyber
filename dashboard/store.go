@@ -330,6 +330,9 @@ func parseFindingsMarkdown(md string) []ParsedFinding {
 	}
 	out := make([]ParsedFinding, 0, len(items))
 	for _, it := range items {
+		if strings.HasPrefix(it.title, "<") && strings.HasSuffix(it.title, ">") {
+			continue
+		}
 		desc := strings.TrimSpace(strings.Join(it.lines, "\n"))
 		f := ParsedFinding{Title: it.title, Severity: it.severity, Description: desc, Status: "open"}
 		if m := reCWE.FindString(desc); m != "" {
