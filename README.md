@@ -11,6 +11,7 @@
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-lab-2496ED?logo=docker&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 </div>
 
@@ -26,6 +27,7 @@
 - [Testes](#testes)
 - [Releases](#releases)
 - [Documentação](#documentação)
+- [Licença](#licença)
 - [Aviso legal](#aviso-legal)
 
 ## Sobre
@@ -54,7 +56,7 @@ printf 'TARGET=https://seu-alvo.example\n' > .env
 ./start.sh
 ```
 
-O `start.sh` valida o `TARGET`, cria `workers/<host-do-alvo>/` com o template de `templates/projeto/`, sobe `zap` e `dashboard` e abre o shell interativo em `tools`.
+O `start.sh` exibe o aviso legal e pergunta `Yes/No` se você possui autorização formal para testar o alvo; apenas `Yes` prossegue. Depois valida o `TARGET`, cria `workers/<host-do-alvo>/` com o template de `templates/projeto/`, sobe `zap` e `dashboard` e abre o shell interativo em `tools`.
 
 Acesse o dashboard em <http://127.0.0.1:8787>.
 
@@ -73,6 +75,7 @@ docker compose up -d dashboard   # sobe só o dashboard
 docker compose run --rm tools    # shell avulso
 docker compose build tools       # rebuild da imagem
 docker compose down              # derruba os serviços
+ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh  # portas alternativas
 ```
 
 ## Fluxo de trabalho
@@ -113,7 +116,10 @@ Detalhes em [docs/dashboard.md](docs/dashboard.md).
 ├── .opencode/commands/ comando de IA /release
 ├── Dockerfile          imagem Kali com ferramentas de pentest
 ├── docker-compose.yml  serviços tools, zap e dashboard
-└── start.sh            entrada principal do laboratório
+├── start.sh            entrada principal (aviso legal + confirmação Yes/No)
+├── LICENSE             licença MIT (AS-IS)
+├── DISCLAIMER.md/.en   aviso legal completo PT/EN
+└── SECURITY.md         como reportar vulnerabilidades do projeto
 ```
 
 ## Testes
@@ -143,9 +149,28 @@ Detalhes em [docs/RELEASES.md](docs/RELEASES.md).
 | [Schema de findings](docs/findings.schema.json) | Contrato do `findings.json` |
 | [Releases](docs/RELEASES.md) | Convenção semver e automação |
 | [Changelog](CHANGELOG.md) | Histórico de versões |
-| [Aviso legal](docs/aviso-legal.md) | Limites de uso |
+| [Aviso legal](docs/aviso-legal.md) | Checklist e limites de uso |
+| [Legal notice (EN)](docs/legal-notice.en.md) | English version of the legal notice |
+| [Modelo de autorização](docs/autorizacao-modelo.md) | Termo de escopo, janela e aceite |
+| [Authorization template (EN)](docs/authorization-template.en.md) | English authorization template |
+| [Security policy](SECURITY.md) | Como reportar vulnerabilidades com segurança |
+| [Disclaimer](DISCLAIMER.md) | Termos completos de uso autorizado e responsabilidade |
+| [Disclaimer (EN)](DISCLAIMER.en.md) | Full authorized-use and liability terms in English |
+| [Licença](LICENSE) | Licença MIT (AS-IS) |
+
+## Licença
+
+Distribuído sob licença **MIT** — veja [`LICENSE`](LICENSE). A licença cobre o uso do software **"NO ESTADO EM QUE SE ENCONTRA" (AS-IS)**; o uso em alvos sem autorização continua proibido, conforme o aviso legal abaixo.
 
 ## Aviso legal
 
-> **Use apenas em aplicações próprias ou com autorização explícita.**
+> **Use apenas em aplicações próprias ou com autorização expressa e documentada.**
 > Ferramentas como `nuclei`, `sqlmap` e `nikto` geram tráfego ruidoso e podem causar impacto.
+
+O NexSecCyber é destinado a fins educacionais, pesquisa defensiva e pentest autorizado. É **proibido** usá-lo contra sistemas, IPs, domínios, APIs ou redes sem autorização prévia por escrito e dentro do escopo aprovado, inclusive ambientes de terceiros e serviços públicos fora de programas formais de *bug bounty*.
+
+O software é fornecido **"NO ESTADO EM QUE SE ENCONTRA" (AS-IS)**, sem garantias. O criador/mantenedor e a **DYSAIT** não se responsabilizam por danos, perda de dados, indisponibilidade, lucros cessantes ou consequências civis/criminais decorrentes de uso indevido ou sem autorização. A responsabilidade recai integralmente sobre o operador.
+
+Texto completo, checklist de autorização e regras de uso responsável: [`DISCLAIMER.md`](DISCLAIMER.md) e [`docs/aviso-legal.md`](docs/aviso-legal.md).
+
+English version: [`DISCLAIMER.en.md`](DISCLAIMER.en.md) and [`docs/legal-notice.en.md`](docs/legal-notice.en.md).

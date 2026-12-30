@@ -1,15 +1,41 @@
 # Uso
 
-```bash
-# inicia ZAP e abre o shell no container (lê TARGET do .env)
-# cria a pasta de evidências em workers/<host-do-alvo> e exporta EVIDENCE_DIR
-# padrão de pastas: docs/evidencias.md (evidence/<ferramenta>/)
-# template inicial: templates/projeto/ (copiado automaticamente)
-./start.sh
+## Início pelo `start.sh`
 
+```bash
+./start.sh
+```
+
+O fluxo do script:
+
+1. Exibe o aviso legal de uso autorizado e pergunta `Você possui autorização formal para testar o alvo? [Yes/No]:`. Só `Yes` (maiúsculas/minúsculas indiferentes) prossegue; qualquer outra resposta cancela com código 1.
+2. Lê `.env` e exige `TARGET` definido.
+3. Cria `workers/<host-do-alvo>/`, copia o template de `templates/projeto/` (arquivos existentes não são sobrescritos) e registra data/hora UTC, alvo, operador e `confirmacao=Yes` em `workers/<alvo>/.aceite-autorizacao.log`.
+4. Sobe `zap` e `dashboard` e abre o shell interativo no container `tools`, com `EVIDENCE_DIR=/work/workers/<host>`.
+
+Portas do host ocupadas? Sobrescreva via variáveis de ambiente (o compose também as usa):
+
+```bash
+ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh
+```
+
+## Outros comandos
+
+```bash
 # shell interativo avulso
 docker compose run --rm tools
 
+# subir/derrubar só os serviços
+docker compose up -d zap dashboard
+docker compose down
+
+# rebuild da imagem tools
+docker compose build tools
+```
+
+## Exemplos de uso (alvos locais/autorizados)
+
+```bash
 # alvo rodando na sua máquina: use host.docker.internal
 ffuf -w /usr/share/seclists/Discovery/Web-Content/common.txt -u http://host.docker.internal:3000/FUZZ -fc 404
 nikto -h http://host.docker.internal:3000
@@ -20,7 +46,7 @@ sqlmap -u "http://host.docker.internal:3000/item?id=1" --batch --dbs
 curl -x http://zap:8080 http://host.docker.internal:3000
 ```
 
-Browser na máquina host: proxy HTTP `127.0.0.1:8080`. API: `http://127.0.0.1:8080/JSON/core/view/version/`. Para o ZAP alcançar alvo no host, acesse `http://host.docker.internal:<porta>` no browser (o serviço `zap` já tem `host-gateway`).
+Browser na máquina host: proxy HTTP `127.0.0.1:8080` (ou `${ZAP_PORT}`). API: `http://127.0.0.1:8080/JSON/core/view/version/`. Para o ZAP alcançar alvo no host, acesse `http://host.docker.internal:<porta>` no browser (o serviço `zap` já tem `host-gateway`).
 
 ## Build da imagem `tools`
 
@@ -37,3 +63,9 @@ O `Dockerfile` separa camadas para builds rápidos:
 - `nuclei -update-templates` em layer própria.
 
 Resultado: rebuild sem mudanças ~1,5 s; adicionar/remover ferramenta ~6 s quando só a layer final muda (não rebaixa `seclists`).
+
+## Solução de problemas
+
+- **`Bind for 127.0.0.1:8080 failed: port is already allocated`**: outra instância/stack está usando a porta. Pare o stack antigo (`docker ps` + `docker stop <container>`) ou use `ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh`.
+- **Aviso de network `pentest` de outro projeto**: a network agora é criada por projeto (`nexseccyber_pentest`); se houver stack antigo rodando, pare-o ou remova a network órfã com `docker network rm pentest` após confirmar que ninguém a usa.
+- **`.env não encontrado` / `TARGET não definido`**: crie `.env` com `TARGET=<url autorizada>`.

@@ -38,3 +38,7 @@ Descrição objetiva, impacto e evidência (`evidence/...`). CWE-<n> CVSS: <0.0>
 ## Limitações / pendente
 
 - <limitação ou "nenhuma">.
+
+---
+
+**AVISO:** o uso do NexSecCyber em alvos sem autorização expressa é proibido. O autor e a DYSAIT não assumem qualquer responsabilidade por usos indevidos, danos ou infrações legais cometidas por terceiros. Utilize apenas em escopo autorizado e documentado.
