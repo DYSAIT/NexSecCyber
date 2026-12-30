@@ -375,20 +375,31 @@ def sync_workers(workers_dir: Path | str = DEFAULT_WORKERS, db_path: Path | str 
     return stats
 
 
-def set_status(finding_id: int, status: str, note: str | None = None, db_path: Path | str = DEFAULT_DB) -> None:
+def set_status(finding_id: int, status: str, note: str | None = None, db_path: Path | str = DEFAULT_DB, force_note: bool = False) -> None:
     target = normalize_status(status)
     conn = connect(db_path)
     try:
         with conn:
-            row = conn.execute("SELECT status FROM findings WHERE id = ?", (finding_id,)).fetchone()
+            row = conn.execute("SELECT status, status_note FROM findings WHERE id = ?", (finding_id,)).fetchone()
             if not row:
                 raise SystemExit(f"finding {finding_id} não encontrado")
             old = row["status"]
             if old != target:
                 now = _now()
+                keep_note = note if note not in (None, "") else row["status_note"]
                 conn.execute(
                     "UPDATE findings SET status = ?, status_note = ?, updated_at = ? WHERE id = ?",
-                    (target, note, now, finding_id),
+                    (target, keep_note, now, finding_id),
+                )
+                conn.execute(
+                    "INSERT INTO finding_history (finding_id, from_status, to_status, note, changed_at) VALUES (?, ?, ?, ?, ?)",
+                    (finding_id, old, target, note, now),
+                )
+            elif note is not None and (note != row["status_note"] or force_note):
+                now = _now()
+                conn.execute(
+                    "UPDATE findings SET status_note = ?, updated_at = ? WHERE id = ?",
+                    (note, now, finding_id),
                 )
                 conn.execute(
                     "INSERT INTO finding_history (finding_id, from_status, to_status, note, changed_at) VALUES (?, ?, ?, ?, ?)",
@@ -397,6 +408,44 @@ def set_status(finding_id: int, status: str, note: str | None = None, db_path: P
     finally:
         conn.close()
 
+
+def update_history_note(history_id: int, note: str, db_path: Path | str = DEFAULT_DB) -> None:
+    conn = connect(db_path)
+    try:
+        with conn:
+            row = conn.execute("SELECT finding_id FROM finding_history WHERE id = ?", (history_id,)).fetchone()
+            if not row:
+                raise ValueError(f"histórico {history_id} não encontrado")
+            conn.execute("UPDATE finding_history SET note = ? WHERE id = ?", (note, history_id))
+            latest = conn.execute(
+                "SELECT note FROM finding_history WHERE finding_id = ? AND note IS NOT NULL AND note != '' ORDER BY id DESC LIMIT 1",
+                (row["finding_id"],),
+            ).fetchone()
+            conn.execute(
+                "UPDATE findings SET status_note = ?, updated_at = ? WHERE id = ?",
+                (latest["note"] if latest else None, _now(), row["finding_id"]),
+            )
+    finally:
+        conn.close()
+
+def delete_history(history_id: int, db_path: Path | str = DEFAULT_DB) -> None:
+    conn = connect(db_path)
+    try:
+        with conn:
+            row = conn.execute("SELECT finding_id FROM finding_history WHERE id = ?", (history_id,)).fetchone()
+            if not row:
+                raise ValueError(f"histórico {history_id} não encontrado")
+            conn.execute("DELETE FROM finding_history WHERE id = ?", (history_id,))
+            latest = conn.execute(
+                "SELECT note FROM finding_history WHERE finding_id = ? AND note IS NOT NULL AND note != '' ORDER BY id DESC LIMIT 1",
+                (row["finding_id"],),
+            ).fetchone()
+            conn.execute(
+                "UPDATE findings SET status_note = ?, updated_at = ? WHERE id = ?",
+                (latest["note"] if latest else None, _now(), row["finding_id"]),
+            )
+    finally:
+        conn.close()
 
 def list_findings(project: str | None = None, status: str | None = None, db_path: Path | str = DEFAULT_DB) -> list[sqlite3.Row]:
     conn = connect(db_path)

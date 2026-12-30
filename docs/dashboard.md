@@ -29,7 +29,7 @@ python3 dashboard/app.py          # http://127.0.0.1:8787 (db em dashboard/worke
 - Aba **Evidências** (botão com ícone de pasta): grupos recolhíveis por categoria (`Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>`, `Relatórios`), filtro por categoria; estado dos grupos preservado entre refreshs.
 - Aba **Vulnerabilidades** (botão com ícone de escudo): lista de achados + painel de detalhe.
 - Clique em evidência abre **modal interno** com Markdown renderizado, JSON/JSONL indentado, código-fonte com highlighting leve por extensão (mapa `EXT_LANG`, tokens `tok-*`), texto em `<pre>` escuro, imagem/PDF em viewer; também tem “Abrir em nova aba”. Fecha só por botão ou Esc (clique fora não fecha).
-- Troca de status pelo detalhe (`open`, `closed`, `re-opened`, `risk-accepted`) com nota.
+- Troca de status pelo detalhe (`open`, `closed`, `re-opened`, `risk-accepted`). Botão `+` ao lado de **Histórico** abre modal **Nova anotação** compacto (`min(760px,92vw)`, editor Quill `min(42vh,340px)`, botão `X` no topo direito, `Cancelar`/`Registrar` no rodapé) com editor WYSIWYG **Quill 2** (self-hosted em `dashboard/vendor/quill/`, sem CDN): toolbar com títulos, negrito/itálico/sublinhado, listas, citação, código, link e limpar; Ctrl/Cmd+Enter/S salva, Esc fecha; `Editar` reabre preenchido; `Excluir` remove entrada (`confirm` + `DELETE /api/history/<id>`); anotações salvas como HTML sanitizado e exibidas no histórico (anotações antigas em Markdown continuam suportadas); trocar status sem anotação preserva a última anotação.
 - Auto-refresh de 3s só re-renderiza quando `/api/data` muda.
 
 ## Sync automático
@@ -41,7 +41,7 @@ python3 dashboard/app.py          # http://127.0.0.1:8787 (db em dashboard/worke
 - `files` — todas evidências (relpath, tipo, tamanho, mtime, sha256), ligando `evidence` do JSON (ou arquivo citado na descrição) ao finding
 - `finding_history` — histórico de mudanças de status
 
-Ordem de leitura por projeto: `findings.json` → `RELATORIO.md`. Re-sync preserva status manual; status/nota do JSON valem só ao criar o finding. Arquivos apagados são removidos do banco.
+Ordem de leitura por projeto: `findings.json` → `RELATORIO.md`. Re-sync preserva status manual; status/anotação do JSON valem só ao criar o finding. Arquivos apagados são removidos do banco.
 
 Sync automático: thread `watch_workers` em `app.py` varre `workers/` a cada 2s e sincroniza quando aparece projeto/arquivo novo ou mudança; UI atualiza a cada 3s. Botão “Sync workers” (`POST /api/sync`) força.
 
@@ -75,8 +75,11 @@ Teste: `python3 dashboard/test_workers_db.py`.
 ## Endpoints
 
 - `GET /` — UI (vulnerabilidades, arquivos, evidências, troca de status)
-- `GET /api/data` — JSON com `projects`, `findings`, `files`, `statuses` (faz sync);
+- `GET /api/data` — JSON com `projects`, `findings`, `files`, `history`, `statuses` (faz sync);
   - `files[]`: `id`, `project_id`, `project`, `relpath`, `kind`, `size`, `mtime`, `finding_id`, `sha256`, `tool`
+  - `history[]`: `id`, `finding_id`, `from_status`, `to_status`, `note`, `changed_at` (ISO UTC, mais recente primeiro; exibido em `pt-BR` no fuso `America/Sao_Paulo` como `dd/mm/aaaa hh:mm`)
 - `POST /api/findings/<id>/status` — `{"status":"closed","note":"..."}`
 - `POST /api/sync` — força sync
+- `POST /api/history/<id>` — `{"note":"..."}` edita a anotação do histórico
+- `DELETE /api/history/<id>` — exclui entrada do histórico
 - `GET /file?project=<p>&path=<relpath>` — abre/baixa evidência (path validado dentro de `workers/<p>`); textos `.hdr/.body/.txt/.log/.jsonl/.out/.err/.rc/.md` servidos como `text/plain; charset=utf-8` (preview legível)

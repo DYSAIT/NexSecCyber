@@ -5,7 +5,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from workers_db import connect, list_findings, set_status, sync_workers
+from workers_db import connect, delete_history, list_findings, set_status, sync_workers, update_history_note
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
@@ -74,6 +74,20 @@ with tempfile.TemporaryDirectory() as tmp:
     conn.close()
     # manual status survives re-sync
     set_status(f["id"], "open", "reaberto", db)
+    set_status(f["id"], "open", "nota nova", db)
+    conn = connect(db)
+    assert conn.execute("SELECT status, status_note FROM findings WHERE id = ?", (f["id"],)).fetchone()["status_note"] == "nota nova"
+    last_hist = conn.execute("SELECT from_status, to_status, note FROM finding_history WHERE finding_id = ? ORDER BY id DESC LIMIT 1", (f["id"],)).fetchone()
+    assert (last_hist["from_status"], last_hist["to_status"], last_hist["note"]) == ("open", "open", "nota nova")
+    cnt = conn.execute("SELECT COUNT(*) FROM finding_history WHERE finding_id = ?", (f["id"],)).fetchone()[0]
+    set_status(f["id"], "open", "nota nova", db, force_note=True)
+    assert connect(db).execute("SELECT COUNT(*) FROM finding_history WHERE finding_id = ?", (f["id"],)).fetchone()[0] == cnt + 1
+    hid = conn.execute("SELECT id FROM finding_history WHERE finding_id = ? ORDER BY id DESC LIMIT 1", (f["id"],)).fetchone()[0]
+    update_history_note(hid, "nota editada", db)
+    assert connect(db).execute("SELECT note FROM finding_history WHERE id = ?", (hid,)).fetchone()[0] == "nota editada"
+    delete_history(hid, db)
+    assert connect(db).execute("SELECT COUNT(*) FROM finding_history WHERE id = ?", (hid,)).fetchone()[0] == 0
+    conn.close()
     sync_workers(tmp / "workers", db)
     assert list_findings("json.test", "open", db)[0]["id"] == f["id"]
 

@@ -15,9 +15,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
-from workers_db import DEFAULT_DB, DEFAULT_WORKERS, STATUSES, connect, normalize_status, set_status, sync_workers
+from workers_db import DEFAULT_DB, DEFAULT_WORKERS, STATUSES, connect, delete_history, normalize_status, set_status, sync_workers, update_history_note
 
 INDEX = Path(__file__).resolve().parent / "index.html"
+VENDOR = Path(__file__).resolve().parent / "vendor"
 
 
 def _evidence_tool(relpath: str) -> str:
@@ -79,6 +80,16 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             self._send(200, INDEX.read_bytes(), "text/html; charset=utf-8")
             return
+        if url.path.startswith("/vendor/"):
+            rel = unquote(url.path[len("/vendor/"):])
+            base = VENDOR.resolve()
+            target = (base / rel).resolve()
+            if base not in target.parents or not target.is_file():
+                self._json({"error": "not found"}, 404)
+                return
+            ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+            self._send(200, target.read_bytes(), ctype)
+            return
         if url.path == "/api/data":
             self._json(self._data())
             return
@@ -111,14 +122,44 @@ class Handler(BaseHTTPRequestHandler):
                 length = int(self.headers.get("Content-Length", "0"))
                 payload = json.loads(self.rfile.read(length) or b"{}")
                 status = normalize_status(payload.get("status", ""))
-                set_status(fid, status, payload.get("note"), self.server.db)
+                set_status(fid, status, payload.get("note"), self.server.db, bool(payload.get("note_only")))
             except (ValueError, KeyError, sqlite3.Error) as exc:
                 self._json({"error": str(exc)}, 400)
                 return
             self._json({"ok": True, "status": status})
             return
+        if url.path.startswith("/api/history/") and url.path.endswith("/"):
+            self._json({"error": "not found"}, 404)
+            return
+        if url.path.startswith("/api/history/"):
+            try:
+                hid = int(url.path.split("/")[3])
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length) or b"{}")
+                note = (payload.get("note") or "").strip()
+                if not note:
+                    raise ValueError("nota vazia")
+                update_history_note(hid, note, self.server.db)
+            except (ValueError, KeyError, sqlite3.Error) as exc:
+                self._json({"error": str(exc)}, 400)
+                return
+            self._json({"ok": True})
+            return
         if url.path == "/api/sync":
             self._json(sync_workers(self.server.workers, self.server.db))
+            return
+        self._json({"error": "not found"}, 404)
+
+    def do_DELETE(self):
+        url = urlparse(self.path)
+        if url.path.startswith("/api/history/"):
+            try:
+                hid = int(url.path.split("/")[3])
+                delete_history(hid, self.server.db)
+            except (ValueError, KeyError, sqlite3.Error) as exc:
+                self._json({"error": str(exc)}, 400)
+                return
+            self._json({"ok": True})
             return
         self._json({"error": "not found"}, 404)
 
@@ -144,7 +185,11 @@ class Handler(BaseHTTPRequestHandler):
                 row = dict(r)
                 row["tool"] = _evidence_tool(row["relpath"])
                 files.append(row)
-            return {"projects": projects, "findings": findings, "files": files, "statuses": list(STATUSES)}
+            history = [dict(r) for r in conn.execute(
+                "SELECT h.id, h.finding_id, h.from_status, h.to_status, h.note, h.changed_at "
+                "FROM finding_history h ORDER BY h.id DESC"
+            )]
+            return {"projects": projects, "findings": findings, "files": files, "history": history, "statuses": list(STATUSES)}
         finally:
             conn.close()
 
