@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.4.4] - 2026-12-30
+- fix(dashboard): ignora placeholder do template em RELATORIO.md (8774864)
+- docs: atualiza CHANGELOG v0.4.3 (7237efd)
+
 ## [v0.4.3] - 2026-12-30
 - docs: atualiza documentacao de sync, seguranca e evidencias (84ee91e)
 - chore(security): fixa dependencias e endurece parser do env (a247a17)
