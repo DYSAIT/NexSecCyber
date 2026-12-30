@@ -140,9 +140,11 @@
   svg.spark .area { fill:url(#grad); opacity:.35; }
   svg.spark text { fill:var(--muted); font-size:10px; }
 
-  .seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-  .seg button { border:0; border-radius:0; background:transparent; padding:6px 12px; color:var(--muted); }
-  .seg button.active { background:#1d2833; color:var(--txt); box-shadow:inset 0 0 0 1px var(--accent); }
+  .seg { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--line); border-radius:12px; background:var(--panel2); flex:none; }
+  .seg button { border:1px solid transparent; border-radius:8px; background:transparent; padding:5px 10px; color:var(--muted); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; line-height:1.2; }
+  .seg button:hover { border-color:transparent; background:#1a222c; color:var(--txt); }
+  .seg button svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .seg button.active { background:#1d2833; color:var(--txt); border-color:var(--accent); box-shadow:none; }
 
   .findings-layout { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); grid-template-rows:minmax(0,1fr); gap:14px; align-items:stretch; flex:1; min-height:0; }
   @media (max-width:1050px) { .findings-layout { grid-template-columns:1fr; grid-template-rows:auto; } .list { max-height:420px; } .detail { position:static; max-height:none; } }
@@ -200,7 +202,14 @@
   .modal-head b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:12px ui-monospace,monospace; color:var(--txt); }
   .modal-head a, .modal-head button { font-size:12px; padding:5px 9px; white-space:nowrap; }
   .modal-body { flex:1; min-height:0; overflow:auto; background:#0b1117; }
-  .modal-body pre { border:0; border-radius:0; margin:0; max-height:none; min-height:100%; background:transparent; color:var(--txt); font-size:12px; padding:14px 16px; line-height:1.6; }
+  .modal-body pre { border:0; border-radius:0; margin:0; min-height:100%; background:transparent; color:var(--txt); font-size:12px; padding:14px 16px; line-height:1.6; }
+  .modal-body pre.code { white-space:pre-wrap; word-break:break-word; }
+  .modal-body pre.code code { display:block; font:inherit; }
+  .tok-kw { color:#c39bff; }
+  .tok-str { color:#6fdd8b; }
+  .tok-com { color:#6e7b8a; font-style:italic; }
+  .tok-num { color:#ff9f43; }
+  .tok-tag { color:var(--accent2); }
   .modal-body .md { padding:14px 20px; color:var(--txt); font-size:13px; line-height:1.65; }
   .modal-body .md h1, .modal-body .md h2, .modal-body .md h3 { margin:14px 0 6px; line-height:1.25; }
   .modal-body .md h1 { font-size:20px; } .modal-body .md h2 { font-size:16px; border-bottom:1px solid var(--line); padding-bottom:5px; }
@@ -265,8 +274,14 @@
           <h3>
             <span>Vulnerabilidades <small id="count"></small></span>
             <span class="seg" id="tabs">
-              <button data-tab="findings" class="active">Vulnerabilidades</button>
-              <button data-tab="files">Arquivos</button>
+              <button data-tab="findings" class="active" title="Vulnerabilidades" aria-label="Vulnerabilidades">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 9.6 4.1-1.2 7-5.2 7-9.6V6l-7-3Z"/><path d="M12 8v5M9.5 10.5h5"/></svg>
+                <span>Vulnerabilidades</span>
+              </button>
+              <button data-tab="files" title="Evidências" aria-label="Evidências">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+                <span>Evidências</span>
+              </button>
             </span>
           </h3>
           <div id="findingsView" class="findings-layout">
@@ -653,8 +668,13 @@ async function openFileModal(url, title) {
     if (req !== modalReq) return;
     if (!text) { box.innerHTML = '<div class="empty">Arquivo vazio.</div>'; return; }
     if (ext === 'md' || ext === 'markdown') { box.innerHTML = renderMarkdown(text); return; }
+    const lang = EXT_LANG[ext];
+    if (lang) {
+      box.innerHTML = `<pre class="code"><code>${highlight(formatText(text, ext), lang)}</code></pre>`;
+      return;
+    }
     const pre = document.createElement('pre');
-    pre.textContent = formatText(text, ext);
+    pre.textContent = text;
     box.replaceChildren(pre);
   } catch (err) {
     if (req === modalReq) box.innerHTML = '<div class="empty">Falha ao carregar arquivo.</div>';
@@ -712,6 +732,60 @@ function renderMarkdown(text) {
   }
   return `<div class="md">${out.join('')}</div>`;
 }
+const EXT_LANG = {
+  py:'py', pyw:'py', js:'js', mjs:'js', cjs:'js', jsx:'js', ts:'js', tsx:'js',
+  sh:'sh', bash:'sh', zsh:'sh', json:'json', jsonl:'json',
+  html:'html', htm:'html', xml:'xml', svg:'xml', css:'css', scss:'css',
+  sql:'sql', php:'php', c:'c', h:'c', cpp:'c', cc:'c', hpp:'c',
+  java:'java', go:'go', rs:'rs', rb:'rb', yml:'yaml', yaml:'yaml', toml:'yaml', ini:'yaml'
+};
+const CODE_LANGS = {
+  py: { line:'#', kw:'def class return if elif else for while in import from as with try except finally raise pass break continue and or not is None True False lambda yield async await global nonlocal assert del' },
+  js: { line:'//', block:true, kw:'const let var function return if else for while do switch case break continue new class extends import from export default async await try catch finally throw typeof instanceof null undefined true false this' },
+  sh: { line:'#', kw:'if then else elif fi for while do done case esac function in return export local readonly set unset exit echo cd' },
+  json: { kw:'true false null' },
+  sql: { line:'--', kw:'SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE ALTER DROP JOIN LEFT RIGHT INNER OUTER ON GROUP BY ORDER HAVING LIMIT UNION AND OR NOT NULL AS DISTINCT' },
+  php: { line:'//', block:true, kw:'function return if else elseif foreach for while do switch case break continue class extends new public private protected static echo require include try catch finally throw null true false array' },
+  c: { line:'//', block:true, kw:'int char void long short float double unsigned signed const static struct union enum typedef return if else for while do switch case break continue sizeof NULL' },
+  java: { line:'//', block:true, kw:'public private protected class interface extends implements static final void int long double boolean char String return if else for while do switch case break continue new try catch finally throw throws null true false this' },
+  go: { line:'//', block:true, kw:'package import func var const type struct interface return if else for range switch case break continue go defer map chan nil true false' },
+  rs: { line:'//', block:true, kw:'fn let mut const struct enum impl trait pub use mod match if else for while loop return break continue Some None Ok Err true false self' },
+  rb: { line:'#', kw:'def class module end if elsif else unless while until for do return yield begin rescue ensure raise require nil true false self' },
+  css: { block:true },
+  yaml: { line:'#', kw:'true false null yes no on off' }
+};
+function highlight(code, lang) {
+  if (lang === 'html' || lang === 'xml') {
+    const re = /<!--[\s\S]*?-->|<\/?[A-Za-z][^>]*>/g;
+    let out = '', last = 0, m;
+    while ((m = re.exec(code))) {
+      out += esc(code.slice(last, m.index));
+      const cls = m[0].startsWith('<!--') ? 'tok-com' : 'tok-tag';
+      out += `<span class="${cls}">${esc(m[0])}</span>`;
+      last = m.index + m[0].length;
+    }
+    return out + esc(code.slice(last));
+  }
+  const cfg = CODE_LANGS[lang] || {};
+  const parts = [];
+  if (cfg.block) parts.push(/\/\*[\s\S]*?\*\//.source);
+  if (cfg.line === '#') parts.push(/#[^\n]*/.source);
+  if (cfg.line === '//') parts.push(/\/\/[^\n]*/.source);
+  if (cfg.line === '--') parts.push(/--[^\n]*/.source);
+  parts.push(/"(?:[^"\\\n]|\\.)*"/.source, /'(?:[^'\\\n]|\\.)*'/.source, /`(?:[^`\\]|\\.)*`/.source);
+  if (cfg.kw) parts.push('\\b(?:' + cfg.kw.trim().split(/\s+/).join('|') + ')\\b');
+  parts.push(/\b\d+(?:\.\d+)?\b/.source);
+  const re = new RegExp(parts.join('|'), 'g');
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const t = m[0];
+    const cls = /^(\/\*|\/\/|#|--)/.test(t) ? 'tok-com' : /^["'`]/.test(t) ? 'tok-str' : /^\d/.test(t) ? 'tok-num' : 'tok-kw';
+    out += `<span class="${cls}">${esc(t)}</span>`;
+    last = m.index + t.length;
+  }
+  return out + esc(code.slice(last));
+}
 function formatText(text, ext) {
   if (ext === 'json') {
     try { return JSON.stringify(JSON.parse(text), null, 2); } catch {}
@@ -724,9 +798,6 @@ function formatText(text, ext) {
   return text;
 }
 $('#modalClose').onclick = closeFileModal;
-$('#fileModal').addEventListener('click', (e) => {
-  if (!e.target.closest('.modal-box')) closeFileModal();
-});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#fileModal').hidden) closeFileModal(); });
 document.addEventListener('click', (e) => {
   const a = e.target.closest('.files a, .filegroup a');

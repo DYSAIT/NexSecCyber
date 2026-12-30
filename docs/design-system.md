@@ -33,7 +33,7 @@ Elevação: contraste tonal, sem sombras agressivas; ativo por borda `--accent` 
 - **Rail esquerdo** (`64px`, `#0d1218`): logo `W.`, ícones (visão geral, vulnerabilidades/arquivos, sync).
 - **Topbar** (3 colunas): busca à esquerda; seletor de worker centralizado e destacado (`#project`, borda `--accent`, fundo `#122531`); status/categoria/auto-sync à direita. `≤900px` empilha.
 - **Overview** (`#overview.overview-layout`): 2 colunas no desktop (`minmax(0,1fr) 260px`):
-  - **Principal** (`overview-main`): card **Vulnerabilidades/Arquivos** esticando até o rodapé da viewport; lista, detalhe e aba Arquivos rolam internamente (`overflow:auto`).
+  - **Principal** (`overview-main`): card **Vulnerabilidades/Evidências** esticando até o rodapé da viewport; lista, detalhe e aba Evidências rolam internamente (`overflow:auto`).
   - **Lateral** (`charts-side`, 260px, mesma altura do grid, `space-between`, scroll interno se necessário): **Resumo** compacto (número + “vulnerabilidades abertas” + severidades em 5 mini-cols), **Arquivos** (total + chips de tipos), **Severidade**, **Progresso** e **Atividade** (recolhível por botão de ícone; aberta por padrão).
 - **Gráficos**: discretos (`.chartcard`: fundo `#151b22`, título menor/cinza); donut 72px; spark da Atividade próprio em `viewBox 260×90` / 88px de altura (sem esticar).
 - **Responsividade**:
@@ -53,8 +53,11 @@ Elevação: contraste tonal, sem sombras agressivas; ativo por borda `--accent` 
 - **Vulnerability Card** (`.finding`): borda esquerda pela severidade, badges severidade/status, título branco 14px, metadados em pills (projeto, CWE, CVSS, evidências, nota); selecionado com borda/box-shadow de destaque.
 - **Detail Panel** (`.detail`): ~60% da largura (`0.8fr / 1.2fr`), card com borda esquerda na cor da severidade, badges maiores, título 18px, metadados em chips (`dmeta`), seções com divisória, descrição em `<pre>` (line-height 1.7, max-height 420px), resolução em caixa verde; status (`open`, `closed`, `re-opened`, `risk-accepted`) + nota; evidências agrupadas.
 - **File Groups** (`.filegroup`): `<details>` por categoria (`Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>`, `Relatórios`); estado aberto/fechado mantido em `groupOpen`; no detalhe começam abertos; nome do arquivo destacado, pasta em cinza, tipo/tamanho à direita.
-- **File Modal** (`#fileModal`): `80vw × 80vh`; clique em evidência abre preview interno: Markdown renderizado (títulos/listas/código/tabelas), JSON/JSONL indentado, texto/log em `<pre>` escuro, imagem/PDF em viewer próprio, vazio/erro com mensagem; “Abrir em nova aba”, `Fechar`, Esc e clique fora; Ctrl/Cmd/clique mantém nova aba. Conteúdo HTML de evidência é tratado como texto (escapado), sem executar scripts.
-- **Tabs**: `Vulnerabilidades` / `Arquivos`; na aba Arquivos aparece o filtro `Todas as categorias`.
+- **File Modal** (`#fileModal`): `80vw × 80vh`; clique em evidência abre preview interno: Markdown renderizado (títulos/listas/código/tabelas), JSON/JSONL indentado, código-fonte com syntax highlighting leve por extensão, texto/log em `<pre>` escuro, imagem/PDF em viewer próprio, vazio/erro com mensagem; “Abrir em nova aba”, `Fechar` e Esc (clique fora não fecha); Ctrl/Cmd/clique mantém nova aba. Conteúdo HTML de evidência é tratado como texto (escapado), sem executar scripts.
+  - **Syntax highlighting** (`.modal-body pre.code`, sem dependências): mapa `EXT_LANG` cobre `py/pyw`, `js/mjs/cjs/jsx/ts/tsx`, `sh/bash/zsh`, `json/jsonl`, `html/htm`, `xml/svg`, `css`, `sql`, `php`, `c/cpp/cc/h/hpp`, `java`, `go`, `rs`, `rb`, `yml/yaml/toml/ini`.
+  - **Tokens** (`.tok-*`): keyword `#c39bff`, string `#6fdd8b`, comentário `#6e7b8a` itálico, número `#ff9f43`, tag HTML/XML `--accent2`. Comentários por linguagem (`#`, `//`, `/* */`, `--`); HTML/XML escapa tudo e colore tags/comentários.
+  - Extensões fora do mapa (`.txt`, `.log`, `.out`, `.err`, `.rc`, `.hdr`, etc.) continuam como texto puro em `<pre>`.
+- **Tabs**: `#tabs.seg` com botões de ícone + descrição (escudo = `Vulnerabilidades`, pasta = `Evidências`); contêiner com padding/borda própria, botões arredondados com borda transparente e ativo com borda `--accent` (sem `box-shadow` inset cortado); na aba Evidências aparece o filtro `Todas as categorias`.
 - **Badges**: severidade (`b-critical` etc.) e status (`b-open` âmbar, `b-re-opened` laranja, `b-closed` verde, `b-risk-accepted` roxo).
 - **Pill live**: dot verde + `auto-sync HH:MM:SS`.
 

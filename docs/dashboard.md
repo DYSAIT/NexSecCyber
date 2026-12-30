@@ -23,11 +23,12 @@ python3 dashboard/app.py          # http://127.0.0.1:8787 (db em dashboard/worke
 ## UI
 
 - Terminologia visível: **Vulnerabilidades** (nomes internos/API continuam `findings`).
-- Topo: busca, seletor de worker centralizado/destacado (`Todos os workers`), status, categoria (só em Arquivos), auto-sync.
-- Principal: card **Vulnerabilidades/Arquivos** ocupando até o rodapé; lista e detalhe rolam internamente; detalhe ocupa ~60%.
+- Topo: busca, seletor de worker centralizado/destacado (`Todos os workers`), status, categoria (só em Evidências), auto-sync.
+- Principal: card **Vulnerabilidades/Evidências** ocupando até o rodapé; lista e detalhe rolam internamente; detalhe ocupa ~60%.
 - Lateral (260px, mesma altura do grid): **Resumo** (abertos + severidades), **Arquivos** (total + chips de tipos), **Severidade**, **Progresso**, **Atividade** (recolhível, aberta por padrão).
-- Aba **Arquivos**: grupos recolhíveis por categoria (`Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>`, `Relatórios`), filtro por categoria; estado dos grupos preservado entre refreshs.
-- Clique em evidência abre **modal interno** com Markdown renderizado, JSON/JSONL indentado, texto em `<pre>` escuro, imagem/PDF em viewer; também tem “Abrir em nova aba”.
+- Aba **Evidências** (botão com ícone de pasta): grupos recolhíveis por categoria (`Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>`, `Relatórios`), filtro por categoria; estado dos grupos preservado entre refreshs.
+- Aba **Vulnerabilidades** (botão com ícone de escudo): lista de achados + painel de detalhe.
+- Clique em evidência abre **modal interno** com Markdown renderizado, JSON/JSONL indentado, código-fonte com highlighting leve por extensão (mapa `EXT_LANG`, tokens `tok-*`), texto em `<pre>` escuro, imagem/PDF em viewer; também tem “Abrir em nova aba”. Fecha só por botão ou Esc (clique fora não fecha).
 - Troca de status pelo detalhe (`open`, `closed`, `re-opened`, `risk-accepted`) com nota.
 - Auto-refresh de 3s só re-renderiza quando `/api/data` muda.
 
