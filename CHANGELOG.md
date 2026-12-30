@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.4.2] - 2026-12-30
+- fix(dashboard): trata erro de carregamento e remove reload pos-login (c61d280)
+- docs: atualiza CHANGELOG v0.4.1 (6394b25)
+
 ## [v0.4.1] - 2026-12-30
 - fix(dashboard): recarrega apos login para evitar tela de carregamento (78069f2)
 - docs: atualiza CHANGELOG v0.4.0 (a18a6f3)
