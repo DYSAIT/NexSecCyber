@@ -1,5 +1,8 @@
 # Changelog
 
+## [v0.2.1] - 2026-12-30
+- docs(readme): atualiza stack Go + React e remove referências antigas (b68b17f)
+
 ## [v0.2.0] - 2026-12-30
 - feat(dashboard): migra para backend Go + frontend React (c8ce296)
 - docs: arquiva avaliações externas do projeto (c53317a)
