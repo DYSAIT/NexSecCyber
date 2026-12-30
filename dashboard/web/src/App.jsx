@@ -369,6 +369,7 @@ function Login({ onLogin }) {
 export default function App() {
   const [authed, setAuthed] = useState(null);
   const [data, setData] = useState(null);
+  const [loadError, setLoadError] = useState('');
   const dataRef = useRef(null);
   const lastRawRef = useRef('');
   const [live, setLive] = useState('');
@@ -401,18 +402,23 @@ export default function App() {
       if (res.status === 401) {
         setAuthed(false);
         setData(null);
+        setLoadError('');
         return;
       }
-      if (!res.ok) return;
+      if (!res.ok) {
+        setLoadError(`Erro ao carregar dados (HTTP ${res.status})`);
+        return;
+      }
       const raw = await res.text();
       setLive(' auto-sync ' + new Date().toLocaleTimeString('pt-BR'));
+      setLoadError('');
       if (!force && dataRef.current && raw === lastRawRef.current) return;
       lastRawRef.current = raw;
       const parsed = JSON.parse(raw);
       dataRef.current = parsed;
       setData(parsed);
     } catch {
-      /* mantém último estado em caso de erro transitório */
+      setLoadError('Falha de conexão com o dashboard');
     }
   }, []);
 
@@ -440,6 +446,7 @@ export default function App() {
     }).catch(() => {});
     setAuthed(false);
     setData(null);
+    setLoadError('');
   };
 
   useEffect(() => {
@@ -511,9 +518,19 @@ export default function App() {
     return <div className="empty">Carregando…</div>;
   }
   if (!authed) {
-    return <Login onLogin={() => window.location.reload()} />;
+    return <Login onLogin={() => setAuthed(true)} />;
   }
   if (!data) {
+    if (loadError) {
+      return (
+        <div className="empty">
+          <div>{loadError}</div>
+          <button type="button" onClick={() => load(true)}>
+            Tentar novamente
+          </button>
+        </div>
+      );
+    }
     return <div className="empty">Carregando…</div>;
   }
 

@@ -46,7 +46,7 @@ Resposta esperada: container `Up`, HTTP `200` e contagens coerentes com `workers
   Alternativa sem apagar dados: `docker run --rm -v nexseccyber_dashboard_data:/data alpine chown -R 10001:10001 /data`.
 - `dashboard/web/dist` ausente no build local: rode `cd dashboard/web && npm ci && npm run build` antes de `go run .`/`go build`.
 - Tela de login retorna `usuário ou senha inválidos`: confira `DASHBOARD_USER`/`DASHBOARD_PASSWORD` e recrie o container após alterar o `.env` (`docker compose up -d --force-recreate dashboard`).
-- Dashboard fica em `Carregando…` após login: faça hard refresh (`Ctrl+Shift+R`) para descartar bundle antigo; confira no DevTools se `/api/data` retorna `200` (sessão válida) ou `401` (sessão expirada/container reiniciado).
+- Dashboard não carrega após login: falhas em `/api/data` exibem mensagem de erro com botão **Tentar novamente** (e o auto-sync de 3 s continua tentando); confira no DevTools se `/api/data` retorna `200` (sessão válida) ou `401` (sessão expirada/container reiniciado).
 - Alterações em `dashboard/Dockerfile`, `web/` ou Go exigem rebuild: `docker compose up -d --build dashboard`. O `start.sh` executa `docker compose --progress=auto build tools dashboard` antes de subir, então sempre rebuilda dashboard e ferramentas com progresso visível.
 
 ## UI
