@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.3.2] - 2026-12-30
+- feat(dashboard): seleciona primeiro achado critico automaticamente (3fe1a45)
+- docs(release): padroniza notas no formato Keep a Changelog (f7dc44f)
+
 ## [v0.3.1] - 2026-12-30
 - ci(release): deixa de sincronizar develop automaticamente (7e8c2b1)
 - fix(dashboard): persiste estado da UI no localStorage (cb1ed4d)
