@@ -1,5 +1,18 @@
 # Uso
 
+## Requisitos e checagem
+
+```bash
+docker --version
+docker compose version
+git --version
+bash --version | head -1
+python3 --version        # recomendado (dashboard/testes locais)
+opencode --version       # recomendado (IA para configuracao, execucao, resultados e /release)
+```
+
+Requisitos obrigatórios: Docker Engine + Compose v2, Bash 4+, Git, portas `8080`/`8787` livres (ou `ZAP_PORT`/`DASHBOARD_PORT`) e espaço em disco para a imagem Kali + `seclists`. Recomendados: Python 3.12, **OpenCode como IA recomendada (ou sua IA preferida/usual)** com modelo pago ou gratuito (*free*) — auxilia na configuração, execução e análise dos resultados das ferramentas —, `curl`/`jq`. Ferramentas de pentest rodam nos containers.
+
 ## Início pelo `start.sh`
 
 ```bash
