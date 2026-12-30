@@ -1,5 +1,8 @@
 # Changelog
 
+## [v0.1.1] - 2026-12-30
+- docs: README, changelog automatico e comando AI de release (ff671cf)
+
 ## [v0.1.0] - 2026-12-30
 - ci: workflow de release automatica por tag semver (f25fbdd)
 - feat(dashboard): sidebar NexSecCyber colapsável e topbar renovado (8577992)
