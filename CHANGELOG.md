@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.3.3] - 2026-12-30
+- ci(release): remove duplicidade do título nas notas da release (c26e2d9)
+- docs: atualiza CHANGELOG v0.3.2 (afb3cf0)
+
 ## [v0.3.2] - 2026-12-30
 - feat(dashboard): seleciona primeiro achado critico automaticamente (3fe1a45)
 - docs(release): padroniza notas no formato Keep a Changelog (f7dc44f)
