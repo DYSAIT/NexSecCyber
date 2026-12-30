@@ -1,5 +1,12 @@
 # Changelog
 
+## [v0.1.2] - 2026-12-30
+- docs: reformula README com layout padrao de software (b28a9fc)
+- fix: preserva cabecalho markdown na mensagem da tag (2f413d7)
+
+## [v0.1.1] - 2026-12-30
+- docs: README, changelog automatico e comando AI de release (ff671cf)
+
 ## [v0.1.0] - 2026-12-30
 - ci: workflow de release automatica por tag semver (f25fbdd)
 - feat(dashboard): sidebar NexSecCyber colapsável e topbar renovado (8577992)
