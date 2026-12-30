@@ -1,0 +1,95 @@
+services:
+  tools:
+    build: .
+    image: pentest-tools:local
+    stdin_open: true
+    tty: true
+    working_dir: /work
+    volumes:
+      - .:/work
+    environment:
+      - TARGET=${TARGET}
+      - EVIDENCE_DIR=${EVIDENCE_DIR:-/work}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [pentest]
+
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable
+    command: zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true -config api.disablekey=true
+    ports:
+      - "127.0.0.1:8080:8080" # proxy + API
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [pentest]
+
+  # Faraday dashboard (community) - http://127.0.0.1:5985
+  db:
+    image: postgres:12.7-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=faraday
+    volumes:
+      - faraday_db:/var/lib/postgresql/data:rw
+    networks: [pentest]
+
+  redis:
+    image: redis:8.4-alpine
+    restart: always
+    networks: [pentest]
+
+  faraday-server:
+    image: faradaysec/faraday:latest
+    restart: always
+    entrypoint: "/entrypoint.sh"
+    environment: &faraday-env
+      - PGSQL_USER=postgres
+      - PGSQL_PASSWD=postgres
+      - PGSQL_HOST=db
+      - PGSQL_DBNAME=faraday
+      - REDIS_SERVER=redis
+    volumes:
+      - faraday_data:/home/faraday/.faraday:rw
+    depends_on: [db, redis]
+    ports:
+      - "127.0.0.1:5985:5985"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5985/_api/config"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+    networks: [pentest]
+
+  faraday-worker:
+    image: faradaysec/faraday:latest
+    restart: always
+    command: ["faraday-worker"]
+    environment: *faraday-env
+    volumes:
+      - faraday_data:/home/faraday/.faraday:rw
+    depends_on:
+      faraday-server:
+        condition: service_healthy
+    networks: [pentest]
+
+  faraday-beat:
+    image: faradaysec/faraday:latest
+    restart: always
+    command: ["faraday-beat"]
+    environment: *faraday-env
+    volumes:
+      - faraday_data:/home/faraday/.faraday:rw
+    depends_on:
+      faraday-server:
+        condition: service_healthy
+    networks: [pentest]
+
+networks:
+  pentest:
+    name: pentest
+
+volumes:
+  faraday_data:
+  faraday_db:
