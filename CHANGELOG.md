@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.3.1] - 2026-12-30
+- ci(release): deixa de sincronizar develop automaticamente (7e8c2b1)
+- fix(dashboard): persiste estado da UI no localStorage (cb1ed4d)
+- docs: atualiza CHANGELOG v0.3.0 (ce87c58)
+
 ## [v0.3.0] - 2026-12-30
 - feat: adiciona ferramentas extras de seguranca e feedback de build no start.sh (2a52e9c)
 - docs: atualiza CHANGELOG v0.2.2 (2a90962)
