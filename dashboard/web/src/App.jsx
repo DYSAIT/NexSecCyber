@@ -5,9 +5,53 @@ import {
   esc, fmtTime, size, fileLink, toolLabel, toolOrder, fileTool, fileRest,
   renderMarkdown, highlight, formatText, langForExt,
   sanitizeNoteHtml, renderNote, noteToEditorHtml,
+  accessTags,
 } from './utils.js';
 
 const IMG_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
+
+function AccessTags({ description, compact }) {
+  const tags = accessTags(description);
+  if (!tags.length) return null;
+  return (
+    <div className={`access-tags${compact ? ' compact' : ''}`}>
+      {tags.map((t) => (
+        <span key={t.key} className={`badge ${t.cls}`}>
+          {t.label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function FindingDescription({ description }) {
+  if (!description) return <pre>(sem descrição)</pre>;
+  const i = description.indexOf('\n\nDETALHE: ');
+  const accRaw = i >= 0 ? description.slice(0, i) : description;
+  const detail = i >= 0 ? description.slice(i + '\n\nDETALHE: '.length) : '';
+  const acc = accRaw.replace(/^ACESSIBILIDADE\s+(?:\[[a-z-]+\]\s*)+:\s*/, '').replace(/^ACESSIBILIDADE:\s*/, '');
+  const tags = accessTags(description);
+  const hasAcc = accRaw.startsWith('ACESSIBILIDADE');
+  return (
+    <>
+      {hasAcc ? (
+        <div className="acc-box" data-tone={tags[0]?.key || 'source'}>
+          <div className="acc-head">ACESSIBILIDADE</div>
+          <AccessTags description={description} />
+          <div className="acc-text">{acc}</div>
+        </div>
+      ) : null}
+      {detail ? (
+        <>
+          <div className="detail-head">DETALHE</div>
+          <pre>{detail}</pre>
+        </>
+      ) : hasAcc ? null : (
+        <pre>{description}</pre>
+      )}
+    </>
+  );
+}
 
 function readStored(key, fallback) {
   try {
@@ -891,7 +935,7 @@ export default function App() {
                         </div>
                         <div className="section">
                           <h4>Descrição</h4>
-                          <pre>{selectedFinding.description || '(sem descrição)'}</pre>
+                          <FindingDescription description={selectedFinding.description} />
                         </div>
                         {selectedFinding.resolution ? (
                           <div className="section">

@@ -25,6 +25,21 @@ workers/<projeto>/
 - `findings.json` referencia evidências por relpath a partir da raiz do projeto (ex.: `evidence/nuclei/nuclei.jsonl`), nunca caminho absoluto.
 - Dashboard indexa `workers/` automaticamente; cada arquivo é categorizado pelo caminho (`evidence/<ferramenta>/` → ferramenta, `evidence/manual/` → evidências manuais, `reports/` → relatórios, raiz → documentos do projeto).
 
+## Acessibilidade dos achados (tags no dashboard)
+
+A classificação de descoberta vai no início do campo `description`, antes do `DETALHE:`:
+
+```
+ACESSIBILIDADE [web-parcial][scanner-nao][fonte-dep]: texto explicativo.
+
+DETALHE: causa raiz, arquivos e impacto.
+```
+
+- Tags canônicas: `web-sem-auth`, `web-auth`, `web-parcial`, `web-dificil`, `scanner-ok`, `scanner-parcial`, `scanner-nao`, `fonte-dep`, `fonte-conf`, `so-fonte`, `git-history`, `infra`.
+- O dashboard converte as tags em badges coloridos suaves somente no detalhe do achado (a lista não exibe tags); o prefixo `ACESSIBILIDADE` é exibido em bloco destacado e o `DETALHE` em seção separada.
+- Não há campo novo no schema: a convenção usa o próprio `description`, preservando `docs/findings.schema.json`.
+- Exemplo aplicado: `workers/eadapp.senairs.org.br/findings.json` e relatório consolidado em `workers/eadapp.senairs.org.br/reports/acessibilidade-achados-2026-12-31.md`.
+
 ## `findings.json` — exemplo
 
 ```json
