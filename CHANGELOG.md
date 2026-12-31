@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.9.2] - 2026-12-31
+- docs(release): adiciona comando /release ao Claude Code (6bea2ca)
+- chore(dashboard): extrai componentes, fixa deps e endurece targets (010d7c5)
+- docs: atualiza CHANGELOG v0.9.1 (e3cfb56)
+
 ## [v0.9.1] - 2026-12-31
 - fix(dashboard): corrige borda interna do input de busca (29d77dd)
 - docs: atualiza CHANGELOG v0.9.0 (3e4e221)
