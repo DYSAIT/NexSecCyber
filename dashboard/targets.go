@@ -69,7 +69,7 @@ func writeAtomic(path string, content string) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	_ = os.Chmod(name, 0o666)
+	_ = os.Chmod(name, 0o644)
 	return os.Rename(name, path)
 }
 

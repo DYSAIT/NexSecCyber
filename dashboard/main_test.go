@@ -462,3 +462,41 @@ func TestAuth(t *testing.T) {
 		t.Fatalf("sessão pós-logout: %d", w.Code)
 	}
 }
+
+func TestParseFindingsJSONEdges(t *testing.T) {
+	dir := t.TempDir()
+	write := func(body string) string {
+		path := filepath.Join(dir, "findings.json")
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+
+	items, err := parseFindingsJSON(write(`{"findings":[{"id":"a","title":"Wrapper","severity":"Alta","status":"close","evidence":["e1","e2"]}]}`))
+	if err != nil || len(items) != 1 || items[0].Title != "Wrapper" || items[0].Severity != "high" || items[0].Status != "closed" || len(items[0].Evidence) != 2 {
+		t.Fatalf("wrapper: %+v %v", items, err)
+	}
+
+	items, err = parseFindingsJSON(write(`[{"title":"Sem status","severity":"baixo"}]`))
+	if err != nil || len(items) != 1 || items[0].Status != "open" || items[0].Severity != "low" {
+		t.Fatalf("defaults: %+v %v", items, err)
+	}
+
+	for _, body := range []string{`[{"severity":"high"}]`, `[{"title":"X","status":"invalido"}]`, `[{"title":"X","evidence":"nao-lista"}]`, `{`, `"texto"`} {
+		if _, err := parseFindingsJSON(write(body)); err == nil {
+			t.Errorf("esperado erro para %s", body)
+		}
+	}
+}
+
+func TestParseFindingsMarkdownEdges(t *testing.T) {
+	md := "## Achados\r\n### Alta - Falha com hífen\r\nCWE-89\r\n\r\n## Outra seção\r\n### Baixa — fora\r\n"
+	items := parseFindingsMarkdown(md)
+	if len(items) != 1 || items[0].Title != "Falha com hífen" || items[0].Severity != "high" || items[0].CWE == nil || *items[0].CWE != "CWE-89" {
+		t.Fatalf("achados: %+v", items)
+	}
+	if items := parseFindingsMarkdown("sem seção de achados"); len(items) != 0 {
+		t.Fatalf("esperado vazio: %+v", items)
+	}
+}

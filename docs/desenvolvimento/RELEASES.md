@@ -2,7 +2,7 @@
 
 Versionamento semântico: `vMAJOR.MINOR.PATCH`.
 
-No OpenCode, use o comando de IA `/release` (`.opencode/commands/release.md`): ele recomenda a próxima versão com base nos commits desde a última tag, gera as notas no padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) (`Added`/`Changed`/`Fixed`/`Removed`/`Security`), mostra o preview e cria a tag anotada em `main` com título `vX.Y.Z`. O corpo da release não repete a versão.
+Use o comando de IA `/release` — disponível no OpenCode (`.opencode/commands/release.md`) e no Claude Code (`.claude/commands/release.md`, mesmo conteúdo): ele recomenda a próxima versão com base nos commits desde a última tag, gera as notas no padrão [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) (`Added`/`Changed`/`Fixed`/`Removed`/`Security`), mostra o preview e cria a tag anotada em `main` com título `vX.Y.Z`. O corpo da release não repete a versão.
 
 Criar manualmente:
 

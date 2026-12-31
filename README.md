@@ -110,7 +110,8 @@ Achados podem vir de `findings.json` (schema em `docs/findings.schema.json`) ou 
 ├── templates/projeto/  template inicial de relatório, correções e findings.json
 ├── workers/            evidências por alvo (gitignored)
 ├── .github/workflows/  CI (testes/lint) e release por tag
-├── .opencode/commands/ comando de IA /release
+├── .opencode/commands/ comando de IA /release (OpenCode)
+├── .claude/commands/   comando de IA /release (Claude Code)
 ├── .env.example        modelo de variáveis de ambiente
 ├── Dockerfile          imagem Kali com ferramentas de pentest
 ├── docker-compose.yml  serviços tools, zap e dashboard
@@ -131,7 +132,7 @@ O CI (`.github/workflows/ci.yml`) executa esses passos em push/PR para `main` e 
 
 ## Releases
 
-Versionamento semântico `vMAJOR.MINOR.PATCH`. Use `/release` no OpenCode (ou crie a tag anotada em `main` manualmente). O push da tag `v*.*.*` atualiza o `CHANGELOG.md` na `main` e publica a GitHub Release (não altera `develop`).
+Versionamento semântico `vMAJOR.MINOR.PATCH`. Use `/release` no OpenCode (`.opencode/commands/release.md`) ou no Claude Code (`.claude/commands/release.md`) — ou crie a tag anotada em `main` manualmente. O push da tag `v*.*.*` atualiza o `CHANGELOG.md` na `main` e publica a GitHub Release (não altera `develop`).
 
 Detalhes em [docs/desenvolvimento/RELEASES.md](docs/desenvolvimento/RELEASES.md) e histórico em [CHANGELOG.md](CHANGELOG.md).
 

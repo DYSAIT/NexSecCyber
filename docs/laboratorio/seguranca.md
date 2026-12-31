@@ -75,7 +75,7 @@ Sem key, a API recusa (`API key incorrect or not supplied`).
 
 ## Containers e supply chain
 
-- `tools` monta `./workers:/work/workers` e `./targets:/work/targets:ro` (entrypoint lê `targets.json` e exporta `TARGET`/`EVIDENCE_DIR`); `dashboard` monta `./workers` como `:ro`, `./targets:/config` para o cadastro/alvo ativo e persiste SQLite no volume `dashboard_data`. `targets/` é ignorado no Git e criado com permissão de escrita pelo `start.sh`.
+- `tools` monta `./workers:/work/workers` e `./targets:/work/targets:ro` (entrypoint lê `targets.json` e exporta `TARGET`/`EVIDENCE_DIR`); `dashboard` monta `./workers` como `:ro`, `./targets:/config` para o cadastro/alvo ativo e persiste SQLite no volume `dashboard_data`. `targets/` é ignorado no Git; o `start.sh` cria o diretório com `0770` e o serviço `dashboard` acessa pelo grupo via `group_add` (`TARGETS_GID`, padrão `1000`).
 - Imagens fixadas por digest: `kalilinux/kali-rolling`, `ghcr.io/zaproxy/zaproxy:stable`, `node:24-alpine`, `golang:1.27-alpine`, `alpine:3.22`.
 - `commix` fixado no commit `e2530c4385fac2a4ca89abea7859a89a58789053`; templates `nuclei` na tag `v10.5.5`.
 - Frontend: `quill` fixado em `2.0.2`; `npm ci` usa o lockfile.
