@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.6.0] - 2026-12-31
+- feat(dashboard): add accessibility tags to findings (d09f8eb)
+- docs: atualiza CHANGELOG v0.5.0 (0163fb8)
+
 ## [v0.5.0] - 2026-12-31
 - feat(dashboard): tema claro padrão, dark opcional e fix carregamento pós-login (e92240d)
 - docs: atualiza CHANGELOG v0.4.4 (971fd7a)
