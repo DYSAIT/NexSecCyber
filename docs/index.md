@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.png" alt="NexSecCyber" width="140"></p>
+<div class="doc-hero" markdown="1">
 
 # NexSecCyber
 
@@ -6,31 +6,35 @@
 
 Projeto no GitHub: [DYSAIT/NexSecCyber](https://github.com/DYSAIT/NexSecCyber) · [Releases](https://github.com/DYSAIT/NexSecCyber/releases) · [Issues](https://github.com/DYSAIT/NexSecCyber/issues)
 
+</div>
+
+<div class="doc-cards" markdown="1">
+
 ## Começar
 
-- [Início rápido e uso](uso.md) — comandos do dia a dia e ZAP
-- [Serviços e ferramentas](servicos.md) — serviços e ferramentas do laboratório
-- [Segurança e hardening](seguranca.md) — variáveis, login, ZAP, pinning, CI e avaliações
-- [Ferramentas extras](ferramentas-extras.md) — SAST, secrets, dependências, API/OAST
+- [Início rápido e uso](guia/uso.md) — comandos do dia a dia e ZAP
+- [Serviços e ferramentas](guia/servicos.md) — serviços e ferramentas do laboratório
+- [Ferramentas extras](guia/ferramentas-extras.md) — SAST, secrets, dependências, API/OAST
 
 ## Dashboard e evidências
 
-- [Dashboard](dashboard.md) — UI, API, sync, hardening e troubleshooting
-- [Design system](design-system.md) — tokens, componentes e temas
-- [Evidências](evidencias.md) — padrão de pastas, `findings.json` e tags de acessibilidade
-- [Workers](workers.md) — organização por alvo
+- [Dashboard](dashboard/dashboard.md) — UI, API, sync, hardening e troubleshooting
+- [Evidências](dashboard/evidencias.md) — padrão de pastas, `findings.json` e tags de acessibilidade
+- [Workers](dashboard/workers.md) — organização por alvo
 
-## Operação e qualidade
+## Operação
 
-- [Releases](RELEASES.md) — SemVer e automação de release
-- [Checklist PHP legado](checklist-php-legado.md) — roteiro de teste em aplicações legadas
-- [Avaliações externas](avaliacoes/README.md) — registro de revisões independentes
-- [Autorização (PT)](autorizacao-modelo.md) · [Authorization template (EN)](authorization-template.en.md)
+- [Segurança e hardening](operacao/seguranca.md) — variáveis, login, ZAP, pinning, CI e hardening
+- [Checklist PHP legado](operacao/checklist-php-legado.md) — roteiro de teste em aplicações legadas
 
 ## Legal
 
-- [Aviso legal](aviso-legal.md) · [Legal notice (EN)](legal-notice.en.md)
+- [Aviso legal](legal/aviso-legal.md) · [Legal notice (EN)](legal/legal-notice.en.md)
+- [Autorização (PT)](legal/autorizacao-modelo.md) · [Authorization template (EN)](legal/authorization-template.en.md)
 - [DISCLAIMER.md](https://github.com/DYSAIT/NexSecCyber/blob/main/DISCLAIMER.md) · [EN](https://github.com/DYSAIT/NexSecCyber/blob/main/DISCLAIMER.en.md)
 - [SECURITY.md](https://github.com/DYSAIT/NexSecCyber/blob/main/SECURITY.md)
+- [LICENSE (MIT)](https://github.com/DYSAIT/NexSecCyber/blob/main/LICENSE)
 
 > **Use apenas em aplicações próprias ou com autorização expressa e documentada.**
+
+</div>
