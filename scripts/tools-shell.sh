@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 _refresh_nexsec_target() {
   active=""
   if [ -f /work/targets/targets.json ]; then
