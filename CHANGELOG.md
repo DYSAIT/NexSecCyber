@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.6.6] - 2026-12-31
+- docs: add dashboard and lab sections, Laravel-style theme and Obscura docs (b83b777)
+- docs: atualiza CHANGELOG v0.6.5 (ff6b717)
+
 ## [v0.6.5] - 2026-12-31
 - docs: simplify documentation content and improve readability (a8ada33)
 - docs: organize MkDocs folders and add LICENSE link (f17c073)
