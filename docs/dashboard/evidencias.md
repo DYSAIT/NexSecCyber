@@ -1,8 +1,8 @@
 # Evidências — padrão de organização
 
-Estrutura simples, sem subpasta de tema:
+Estrutura simples, um diretório por alvo em `workers/<projeto>/`.
 
-```
+```text
 workers/<projeto>/
   findings.json           # achados (docs/findings.schema.json)
   RELATORIO.md            # relatório principal
@@ -10,34 +10,31 @@ workers/<projeto>/
   reports/<nome>.md       # relatórios parciais, provas e resumos
   evidence/
     manual/*              # curl, browser, payloads, testes manuais
-    <ferramenta>/*        # saída bruta da ferramenta (nuclei, ffuf, sqlmap...)
+    <ferramenta>/*        # saída bruta da ferramenta
 ```
 
 ## Regras
 
-- Pastas: só `evidence/<ferramenta>/`, `evidence/manual/` e `reports/`; nada de subpasta por etapa/tema.
-- Contexto vai no **nome do arquivo** quando necessário:
-  - repetição da mesma ferramenta: sufixo de contexto, ex.: `dalfox.txt` e `dalfox-revalidacao.txt`
-  - casos específicos: prefixo/descritor, ex.: `sqlmap_salvar_texto_folha.log`, `api_versao.hdr`
-  - relatórios parciais com nome repetido: `RESUMO-revalidacao.md`
-- Saída de ferramenta mantém extensão gerada (`*.out`, `*.err`, `*.rc`, `*.txt`, `*.json`, `*.jsonl`); sessões com pasta própria do alvo ficam em `evidence/<ferramenta>/<alvo>/`.
-- Evidência manual fica em `evidence/manual/` com nome `snake_case` descritivo (ex.: `login_conta1.hdr`, `cookies_conta1.txt`).
+- Pastas permitidas: `evidence/<ferramenta>/`, `evidence/manual/` e `reports/`; sem subpastas por etapa/tema.
+- Contexto no nome do arquivo quando necessário (`dalfox-revalidacao.txt`, `sqlmap_salvar_texto_folha.log`, `RESUMO-revalidacao.md`).
+- Saída de ferramenta mantém a extensão original (`*.out`, `*.err`, `*.rc`, `*.txt`, `*.json`, `*.jsonl`); sessões com pasta própria do alvo ficam em `evidence/<ferramenta>/<alvo>/`.
+- Evidência manual em `evidence/manual/`, com nome `snake_case` descritivo (`login_conta1.hdr`, `cookies_conta1.txt`).
 - `findings.json` referencia evidências por relpath a partir da raiz do projeto (ex.: `evidence/nuclei/nuclei.jsonl`), nunca caminho absoluto.
-- Dashboard indexa `workers/` automaticamente; cada arquivo é categorizado pelo caminho (`evidence/<ferramenta>/` → ferramenta, `evidence/manual/` → evidências manuais, `reports/` → relatórios, raiz → documentos do projeto).
+- O dashboard indexa `workers/` automaticamente e categoriza pelo caminho (`evidence/<ferramenta>/` → ferramenta, `evidence/manual/` → manual, `reports/` → relatórios, raiz → documentos do projeto).
 
 ## Acessibilidade dos achados (tags no dashboard)
 
-A classificação de descoberta vai no início do campo `description`, antes do `DETALHE:`:
+Classificação no início de `description`, antes de `DETALHE:`:
 
-```
+```text
 ACESSIBILIDADE [web-parcial][scanner-nao][fonte-dep]: texto explicativo.
 
 DETALHE: causa raiz, arquivos e impacto.
 ```
 
 - Tags canônicas: `web-sem-auth`, `web-auth`, `web-parcial`, `web-dificil`, `scanner-ok`, `scanner-parcial`, `scanner-nao`, `fonte-dep`, `fonte-conf`, `so-fonte`, `git-history`, `infra`.
-- O dashboard converte as tags em badges coloridos suaves somente no detalhe do achado (a lista não exibe tags); o prefixo `ACESSIBILIDADE` é exibido em bloco destacado e o `DETALHE` em seção separada.
-- Não há campo novo no schema: a convenção usa o próprio `description`, preservando `docs/findings.schema.json`.
+- O dashboard exibe as tags como badges suaves apenas no detalhe do achado; `ACESSIBILIDADE` vira bloco destacado e `DETALHE` uma seção separada.
+- Sem campo novo no schema: a convenção usa `description`, preservando `docs/findings.schema.json`.
 - Exemplo aplicado: `workers/eadapp.senairs.org.br/findings.json` e relatório consolidado em `workers/eadapp.senairs.org.br/reports/acessibilidade-achados-2026-12-31.md`.
 
 ## `findings.json` — exemplo
@@ -62,12 +59,13 @@ DETALHE: causa raiz, arquivos e impacto.
 ]
 ```
 
-- `id` é opcional e recomendado: use um identificador curto e estável (ex.: `xss-login`). Editar o `title` mantém status, notas e histórico enquanto o `id` não mudar. Sem `id`, a chave é derivada do título. Achados removidos do arquivo são arquivados no banco, não apagados.
+- `id` é opcional e recomendado: identificador curto e estável. Editar o `title` mantém status, notas e histórico enquanto o `id` não mudar; sem `id`, a chave deriva do título.
+- Achados removidos do arquivo são arquivados no banco, não apagados.
 - `findings.json` vazio (`[]`) faz o dashboard ler `RELATORIO.md` como fallback.
 
 ## Template e novo projeto
 
-Template em `templates/projeto/` (`RELATORIO.md`, `CORRECOES.md`, `findings.json`). O `start.sh` copia arquivos que faltam ao criar `workers/<slug>/`; cópia manual:
+Template em `templates/projeto/` (`RELATORIO.md`, `CORRECOES.md`, `findings.json`). O `start.sh` copia arquivos que faltam; cópia manual:
 
 ```bash
 cp -rn templates/projeto/. workers/<projeto>/

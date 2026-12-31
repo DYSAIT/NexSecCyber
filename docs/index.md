@@ -1,10 +1,14 @@
-<p align="center"><img src="assets/logo.png" alt="NexSecCyber" width="140"></p>
+<div class="doc-hero" markdown="1">
 
 # NexSecCyber
 
 **Laboratório Docker de pentest web com WSTG, ferramentas ofensivas, OWASP ZAP e dashboard local de vulnerabilidades e evidências.**
 
 Projeto no GitHub: [DYSAIT/NexSecCyber](https://github.com/DYSAIT/NexSecCyber) · [Releases](https://github.com/DYSAIT/NexSecCyber/releases) · [Issues](https://github.com/DYSAIT/NexSecCyber/issues)
+
+</div>
+
+<div class="doc-cards" markdown="1">
 
 ## Começar
 
@@ -32,3 +36,5 @@ Projeto no GitHub: [DYSAIT/NexSecCyber](https://github.com/DYSAIT/NexSecCyber) �
 - [LICENSE (MIT)](https://github.com/DYSAIT/NexSecCyber/blob/main/LICENSE)
 
 > **Use apenas em aplicações próprias ou com autorização expressa e documentada.**
+
+</div>

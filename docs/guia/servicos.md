@@ -1,14 +1,30 @@
 # Serviços
 
-Ambiente Docker isolado com WSTG + ferramentas.
+Ambiente Docker isolado com WSTG e ferramentas de pentest.
 
-- `tools`: Kali rolling com `nmap`, `nikto`, `sqlmap`, `ffuf`, `nuclei` (templates em `/root/.local/nuclei-templates`), `whatweb`, `jq`, `seclists` (`/usr/share/seclists`), `gobuster`, `feroxbuster`, `httpx-toolkit`, `subfinder`, `dalfox`, `testssl.sh`, `hydra`, `wafw00f`, `commix`, `dnsx`, `naabu`, `katana`, `sslyze`. Apenas `workers/` é montado em `/work/workers` (sem acesso ao `.env`/código).
-  - Análise de código/dependências/segredos: `semgrep`, `trivy`, `gitleaks`, `syft`, `grype`.
-  - APIs/OAST/URLs/parâmetros/AD: `schemathesis`, `interactsh-client`, `gau`, `arjun`, `impacket-scripts` (`impacket-*`, `python3-impacket`).
-  - Comandos e exemplos: [ferramentas-extras.md](ferramentas-extras.md).
-- `zap`: OWASP ZAP em daemon. Proxy e API em `127.0.0.1:8080` (API exige `ZAP_API_KEY`; acesso restrito a faixas privadas Docker). Porta configurável por `ZAP_PORT`.
-- `dashboard`: dashboard próprio (Go + React/SQLite) em `127.0.0.1:8787`. Porta configurável por `DASHBOARD_PORT`. Ver `dashboard.md`.
+| Serviço | Função | Porta local |
+|---|---|---|
+| `tools` | Kali rolling com ferramentas ofensivas; monta apenas `workers/` em `/work/workers` | — |
+| `zap` | OWASP ZAP em daemon (proxy + API) | `8080` (`ZAP_PORT`) |
+| `dashboard` | Dashboard Go + React/SQLite | `8787` (`DASHBOARD_PORT`) |
 
-A network é criada por projeto (`<projeto>_pentest`, padrão `nexseccyber_pentest`), evitando conflito com outros stacks. Os containers usam `host-gateway` para acessar alvos no host via `host.docker.internal`.
+## Ferramentas no `tools`
 
-Variáveis obrigatórias no `.env`: `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`. Detalhes de autenticação, API key, isolamento de volumes e pinning: [`seguranca.md`](../operacao/seguranca.md).
+- **Web/scan:** `nmap`, `nikto`, `sqlmap`, `ffuf`, `gobuster`, `feroxbuster`, `whatweb`, `nuclei`, `dalfox`, `commix`, `wafw00f`, `testssl.sh`, `sslyze`.
+- **Recon/URLs:** `httpx-toolkit`, `subfinder`, `dnsx`, `naabu`, `katana`, `gau`, `arjun`.
+- **Auth/API/OAST:** `hydra`, `schemathesis`, `interactsh-client`.
+- **Código/dependências/segredos:** `semgrep`, `trivy`, `gitleaks`, `syft`, `grype`.
+- **Windows/AD:** `impacket-scripts` (`impacket-*`).
+- **Wordlists:** `seclists` em `/usr/share/seclists`.
+
+Comandos e exemplos em [ferramentas-extras.md](ferramentas-extras.md).
+
+## Rede e segurança
+
+- Network criada por projeto (`<projeto>_pentest`, padrão `nexseccyber_pentest`), sem conflito entre stacks.
+- Containers usam `host-gateway` para acessar alvos no host via `host.docker.internal`.
+- API do ZAP exige `ZAP_API_KEY` e aceita apenas faixas privadas Docker/localhost.
+- `tools` não acessa `.env`, código ou `dashboard/`.
+- Variáveis obrigatórias no `.env`: `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`.
+
+Detalhes em [`seguranca.md`](../operacao/seguranca.md).

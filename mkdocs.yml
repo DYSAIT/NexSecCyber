@@ -12,10 +12,12 @@ exclude_docs: |
 
 theme:
   name: readthedocs
-  navigation_depth: 3
+  logo: assets/logo.png
+  navigation_depth: 2
   collapse_navigation: false
   sticky_navigation: true
   include_homepage_in_sidebar: true
+  titles_only: true
 
 nav:
   - Início: index.md
@@ -47,5 +49,6 @@ markdown_extensions:
   - tables
   - fenced_code
   - attr_list
+  - md_in_html
   - toc:
       permalink: true
