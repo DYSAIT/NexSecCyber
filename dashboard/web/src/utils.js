@@ -4,6 +4,30 @@ export const SEV_LABEL = { critical: 'Crítico', high: 'Alto', medium: 'Médio',
 export const SEV_COLOR = { critical: 'var(--critical)', high: 'var(--high)', medium: 'var(--medium)', low: 'var(--low)', info: 'var(--info)' };
 export const ST_COLOR = { open: 'var(--open)', 're-opened': 'var(--high)', closed: 'var(--ok)', 'risk-accepted': 'var(--purple)' };
 
+const ACCESS_TAG = {
+  'web-sem-auth': ['Web: sem auth', 't-web-open'],
+  'web-auth': ['Web: com conta', 't-web-auth'],
+  'web-parcial': ['Web: parcial', 't-web-partial'],
+  'web-dificil': ['Web: difícil', 't-web-hard'],
+  'fonte-dep': ['Code Base: necessário', 't-source'],
+  'fonte-conf': ['Code Base: confirmou', 't-source'],
+  'git-history': ['Git: histórico', 't-git'],
+  'so-fonte': ['Não é web', 't-source'],
+  'scanner-ok': ['Scanner: acha', 't-scan-ok'],
+  'scanner-parcial': ['Scanner: parcial', 't-scan-partial'],
+  'scanner-nao': ['Scanner: não acha', 't-scan-no'],
+  infra: ['Infra', 't-infra'],
+};
+
+export function accessTags(description) {
+  const m = String(description ?? '').match(/^ACESSIBILIDADE\s+((?:\[[a-z-]+\]\s*)+):/);
+  if (!m) return [];
+  return [...m[1].matchAll(/\[([a-z-]+)\]/g)]
+    .filter(([, k]) => ACCESS_TAG[k])
+    .map(([, k]) => ({ key: k, label: ACCESS_TAG[k][0], cls: ACCESS_TAG[k][1] }));
+}
+
+
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
