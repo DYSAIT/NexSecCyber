@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.6.4] - 2026-12-31
+- fix(docs): make MkDocs content full width (f3395f5)
+- docs: atualiza CHANGELOG v0.6.3 (bb06e53)
+
 ## [v0.6.3] - 2026-12-31
 - docs: migrate GitHub Pages to MkDocs (ded7242)
 - docs: atualiza CHANGELOG v0.6.2 (97bedf3)
