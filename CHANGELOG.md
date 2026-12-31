@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.6.1] - 2026-12-31
+- docs(design-system): document accessibility tags (73b439c)
+- fix(dashboard): fix accessibility tag color specificity (1ad7fff)
+- docs: atualiza CHANGELOG v0.6.0 (c18a58d)
+
 ## [v0.6.0] - 2026-12-31
 - feat(dashboard): add accessibility tags to findings (d09f8eb)
 - docs: atualiza CHANGELOG v0.5.0 (0163fb8)
