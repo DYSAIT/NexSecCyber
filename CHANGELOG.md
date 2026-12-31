@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.7.0] - 2026-12-31
+- fix(dashboard): remove projetos de workers excluídos no sync (7a5f259)
+- fix(dashboard): permite scroll na aba de evidências e documenta combinação do Obscura (96727be)
+- feat(lab): add Obscura stealth browser to tools image (9f5a30f)
+- docs: atualiza CHANGELOG v0.6.7 (922235a)
+
 ## [v0.6.7] - 2026-12-31
 - docs: add llms.txt artifacts to MkDocs build (22f757d)
 - docs: atualiza CHANGELOG v0.6.6 (435a2c4)
