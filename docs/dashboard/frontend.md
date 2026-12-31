@@ -56,8 +56,11 @@ Preferências e filtros são persistidos em `localStorage`: `search`, `worker`, 
 - `GET /api/data` retorna `projects`, `findings`, `files`, `history` e `statuses`.
 - Polling: a cada 3 s, apenas com a aba visível (`document.hidden`); compara o corpo bruto com `lastRawRef` e só atualiza o estado se mudou.
 - `401` em qualquer poll derruba para a tela de login.
-- Filtros combinam worker, busca textual (título, descrição, CWE, projeto em findings; relpath/projeto em arquivos), status, categoria de arquivo e severidade (chips do Resumo).
-- Findings são ordenados por severidade (`critical`, `high`, `medium`, `low`, `info`) e depois por ID.
+- Filtros combinam worker, busca textual (título, descrição, CWE, projeto e `#number` em findings; relpath/projeto em arquivos), status, categoria de arquivo e severidade (chips do Resumo).
+  - Busca exata por número: `#31` (regex `^#\d+$`) compara `finding.number === 31`, sem casar com texto de outros achados.
+- O `#` exibido na lista/detalhe é `finding.number` (numeração global sequencial `1..N` entre todos os workers, calculada no backend); `finding.id` continua sendo a PK interna usada em `selected`, status e histórico.
+- `GET /api/findings/<number>` retorna o achado pelo número exibido (`404` se não existir).
+- Findings são ordenados por severidade (`critical`, `high`, `medium`, `low`, `info`) e depois por `id` interno.
 - Sem seleção válida, o detalhe abre no crítico ou no primeiro finding da lista.
 - `syncWorkers` no backend é a fonte da verdade; o frontend não altera `workers/`, apenas consome a API.
 

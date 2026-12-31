@@ -176,6 +176,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, http.StatusOK, stats)
+	case strings.HasPrefix(r.URL.Path, "/api/findings/") && r.Method == http.MethodGet:
+		s.handleFindingNumber(w, r)
 	case strings.HasPrefix(r.URL.Path, "/api/findings/") && strings.HasSuffix(r.URL.Path, "/status") && r.Method == http.MethodPost:
 		s.handleFindingStatus(w, r)
 	case strings.HasPrefix(r.URL.Path, "/api/history/") && r.Method == http.MethodPost:
@@ -216,6 +218,26 @@ func idFromPath(path, prefix string) (int64, error) {
 		return 0, fmt.Errorf("id inválido")
 	}
 	return id, nil
+}
+
+func (s *server) handleFindingNumber(w http.ResponseWriter, r *http.Request) {
+	num, err := idFromPath(r.URL.Path, "/api/findings/")
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	data, err := loadData(s.db)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	for _, f := range data.Findings {
+		if f.Number == num {
+			writeJSON(w, http.StatusOK, f)
+			return
+		}
+	}
+	writeError(w, http.StatusNotFound, "achado não encontrado")
 }
 
 func (s *server) handleFindingStatus(w http.ResponseWriter, r *http.Request) {
