@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Releases
 
 Versionamento semântico: `vMAJOR.MINOR.PATCH`.

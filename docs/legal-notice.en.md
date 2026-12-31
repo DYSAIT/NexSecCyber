@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Legal notice
 
 Português: [aviso-legal.md](aviso-legal.md)

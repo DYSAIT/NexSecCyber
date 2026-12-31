@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Aviso legal
 
 English: [legal-notice.en.md](legal-notice.en.md)

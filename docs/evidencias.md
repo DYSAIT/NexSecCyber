@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Evidências — padrão de organização
 
 Estrutura simples, sem subpasta de tema:

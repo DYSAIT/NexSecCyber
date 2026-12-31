@@ -137,7 +137,9 @@ Detalhes em [docs/RELEASES.md](docs/RELEASES.md) e histórico em [CHANGELOG.md](
 
 ## Documentação
 
-Documentação online: <https://dysait.github.io/NexSecCyber/>
+Documentação online (MkDocs + GitHub Pages): <https://dysait.github.io/NexSecCyber/>
+
+Preview local: `pip install -r requirements-docs.txt && mkdocs serve`. O site é publicado pelo workflow `.github/workflows/pages.yml` a cada push em `main`; para adicionar uma página, crie o `.md` em `docs/` e registre no `nav` de `mkdocs.yml`.
 
 - [Uso](docs/uso.md) — comandos do dia a dia e ZAP
 - [Serviços](docs/servicos.md) — serviços e ferramentas

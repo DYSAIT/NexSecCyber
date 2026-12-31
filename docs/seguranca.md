@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Segurança e hardening
 
 Controles aplicados ao próprio laboratório (dashboard, ZAP, containers, scripts e CI). Para reportar vulnerabilidade no projeto, ver [`SECURITY.md`](https://github.com/DYSAIT/NexSecCyber/blob/main/SECURITY.md).

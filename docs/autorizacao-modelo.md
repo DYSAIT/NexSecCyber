@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Modelo de Autorização para Testes de Segurança
 
 English: [authorization-template.en.md](authorization-template.en.md)
