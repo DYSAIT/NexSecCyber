@@ -115,15 +115,15 @@ function Spark({ files }) {
     <svg className="spark" viewBox="0 0 260 90" preserveAspectRatio="none">
       <defs>
         <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#35b6d6" />
-          <stop offset="100%" stopColor="#0b1016" />
+          <stop offset="0%" style={{ stopColor: 'var(--accent)' }} />
+          <stop offset="100%" style={{ stopColor: 'var(--window)' }} />
         </linearGradient>
       </defs>
       {grid}
       <path className="area" d={area} />
       <path className="line" d={line} />
       {pts.map((p, i) =>
-        buckets[i] ? <circle key={i} cx={p[0]} cy={p[1]} r="2.5" fill="#5fd6f2" /> : null,
+        buckets[i] ? <circle key={i} cx={p[0]} cy={p[1]} r="2.5" style={{ fill: 'var(--accent2)' }} /> : null,
       )}
       {pts.map((p, i) =>
         i % 2 === 0 ? (
@@ -336,7 +336,7 @@ function Login({ onLogin }) {
   return (
     <div className="login-wrap">
       <form className="login-card" onSubmit={submit}>
-        <img src="/logo.png" alt="" className="login-logo" />
+        <img src="/logo-light.png" alt="" className="login-logo" />
         <h1>NexSecCyber</h1>
         <label htmlFor="login-username">Usuário</label>
         <input
@@ -392,6 +392,7 @@ export default function App() {
     }
   });
   const [railOpen, setRailOpen] = useState(() => readStored('railOpen', '1') !== '0');
+  const [theme, setTheme] = useState(() => (readStored('theme', 'light') === 'dark' ? 'dark' : 'light'));
   const [activityOpen, setActivityOpen] = useState(() => readStored('activityOpen', '1') !== '0');
   const [fileModal, setFileModal] = useState(null);
   const [noteModal, setNoteModal] = useState(null);
@@ -400,6 +401,8 @@ export default function App() {
     try {
       const res = await fetch('/api/data');
       if (res.status === 401) {
+        dataRef.current = null;
+        lastRawRef.current = '';
         setAuthed(false);
         setData(null);
         setLoadError('');
@@ -444,6 +447,8 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: '{}',
     }).catch(() => {});
+    dataRef.current = null;
+    lastRawRef.current = '';
     setAuthed(false);
     setData(null);
     setLoadError('');
@@ -465,6 +470,13 @@ export default function App() {
       localStorage.setItem('railOpen', railOpen ? '1' : '0');
     } catch {}
   }, [railOpen]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {}
+  }, [theme]);
 
   const tools = useMemo(() => {
     if (!data) return [];
@@ -547,7 +559,7 @@ export default function App() {
     acc += c;
   }
   const sevDonutStyle = {
-    background: sevStops.length ? `conic-gradient(${sevStops.join(',')})` : 'conic-gradient(#26303b 0 360deg)',
+    background: sevStops.length ? `conic-gradient(${sevStops.join(',')})` : 'conic-gradient(var(--line) 0 360deg)',
   };
 
   const stCounts = Object.fromEntries(
@@ -566,7 +578,7 @@ export default function App() {
     acc2 += c;
   }
   const stDonutStyle = {
-    background: stStops.length ? `conic-gradient(${stStops.join(',')})` : 'conic-gradient(#26303b 0 360deg)',
+    background: stStops.length ? `conic-gradient(${stStops.join(',')})` : 'conic-gradient(var(--line) 0 360deg)',
   };
 
   const openCount = (stCounts.open || 0) + (stCounts['re-opened'] || 0);
@@ -656,7 +668,7 @@ export default function App() {
         <nav className="rail" aria-label="Navegação principal">
           <div className="rail-head">
             <div className="logo" aria-hidden="true">
-              <img src="/logo.png" alt="" />
+              <img src={theme === 'dark' ? '/logo-dark.png' : '/logo-light.png'} alt="" />
             </div>
             <span className="rail-name" title="NexSecCyber">
               NexSecCyber
@@ -707,7 +719,7 @@ export default function App() {
         <section className="main">
           <div className="topbar">
             <div className="search">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b98a8" strokeWidth="2">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7a8c" strokeWidth="2">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
               </svg>
@@ -759,6 +771,24 @@ export default function App() {
                 <span className="dot" />
                 {live}
               </span>
+              <button
+                type="button"
+                className="theme-toggle"
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                title={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
+                aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
+              >
+                {theme === 'dark' ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                  </svg>
+                )}
+              </button>
               <button type="button" onClick={logout} title="Sair">
                 Sair
               </button>

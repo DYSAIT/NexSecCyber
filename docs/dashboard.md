@@ -52,15 +52,16 @@ Resposta esperada: container `Up`, HTTP `200` e contagens coerentes com `workers
 ## UI
 
 - Terminologia visível: **Vulnerabilidades** (nomes internos/API continuam `findings`).
-- Sidebar esquerda (**NexSecCyber**): logo PNG (`/logo.png`), nome do projeto, botão open/close flutuando sobre a linha divisória (`#railToggle`; estado em `localStorage`), navegação apenas **Vulnerabilidades** (`#navFindings`) e **Evidências** (`#navFiles`), sincronizada com as abas; sem botão de sincronizar.
+- Sidebar esquerda (**NexSecCyber**): logo PNG conforme tema (`/logo-light.png` ou `/logo-dark.png`), nome do projeto, botão open/close flutuando sobre a linha divisória (`#railToggle`; estado em `localStorage`), navegação apenas **Vulnerabilidades** (`#navFindings`) e **Evidências** (`#navFiles`), sincronizada com as abas; sem botão de sincronizar.
 - Topo: busca, seletor de worker centralizado/destacado (`Todos os workers`), status, categoria (só em Evidências), auto-sync.
 - Principal: card **Vulnerabilidades/Evidências** ocupando até o rodapé; lista e detalhe rolam internamente; detalhe ocupa ~60%.
 - Lateral (260px, mesma altura do grid): **Resumo** (abertos + severidades), **Arquivos** (total + chips de tipos), **Severidade**, **Progresso**, **Atividade** (recolhível, aberta por padrão).
 - Aba **Evidências** (botão com ícone de pasta): grupos recolhíveis por categoria (`Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>`, `Relatórios`), filtro por categoria; estado dos grupos preservado entre refreshs.
 - Aba **Vulnerabilidades** (botão com ícone de escudo): lista de achados + painel de detalhe.
-- Clique em evidência abre **modal interno** com Markdown renderizado, JSON/JSONL indentado, código-fonte com highlighting leve por extensão (mapa `EXT_LANG`, tokens `tok-*`), texto em `<pre>` escuro, imagem/PDF em viewer; também tem “Abrir em nova aba”. Fecha só por botão ou Esc (clique fora não fecha).
+- Clique em evidência abre **modal interno** com Markdown renderizado, JSON/JSONL indentado, código-fonte com highlighting leve por extensão (mapa `EXT_LANG`, tokens `tok-*`), texto em `<pre>` claro suave (`--code-bg`), imagem/PDF em viewer; também tem “Abrir em nova aba”. Fecha só por botão ou Esc (clique fora não fecha).
 - Troca de status pelo detalhe (`open`, `closed`, `re-opened`, `risk-accepted`). Botão `+` ao lado de **Histórico** abre modal **Nova anotação** compacto (`min(760px,92vw)`, editor Quill `min(42vh,340px)`, botão `X` no topo direito, `Cancelar`/`Registrar` no rodapé) com editor WYSIWYG **Quill 2** (pacote npm `quill`, empacotado pelo Vite, sem CDN): toolbar com títulos, negrito/itálico/sublinhado, listas, citação, código, link e limpar; Ctrl/Cmd+Enter/S salva, Esc fecha; `Editar` reabre preenchido; `Excluir` remove entrada (`confirm` + `DELETE /api/history/<id>`); anotações salvas como HTML sanitizado e exibidas no histórico (anotações antigas em Markdown continuam suportadas); trocar status sem anotação preserva a última anotação.
 - Auto-refresh de 3s só re-renderiza quando `/api/data` muda.
+- Botão de tema na topbar alterna entre tema claro (padrão) e dark; preferência salva em `localStorage` (`theme`).
 
 ## Sync automático
 
@@ -102,8 +103,8 @@ Build do frontend (React/Vite): `cd dashboard/web && npm ci && npm run build`.
 
 ## Endpoints
 
-- `GET /` — UI React (assets em `/assets/*`, logo em `/logo.png`)
-- `GET /logo.png` — logo do sidebar (`dashboard/web/public/logo.png`, `image/png`)
+- `GET /` — UI React (assets em `/assets/*`, logos em `/logo-light.png` e `/logo-dark.png`)
+- `GET /logo-light.png` / `GET /logo-dark.png` — logos do sidebar (`dashboard/web/public/`, `image/png`)
 - `GET /api/data` — JSON com `projects`, `findings`, `files`, `history`, `statuses` (faz sync);
   - `files[]`: `id`, `project_id`, `project`, `relpath`, `kind`, `size`, `mtime`, `finding_id`, `sha256`, `tool`
   - `history[]`: `id`, `finding_id`, `from_status`, `to_status`, `note`, `changed_at` (ISO UTC, mais recente primeiro; exibido em `pt-BR` no fuso `America/Sao_Paulo` como `dd/mm/aaaa hh:mm`)
