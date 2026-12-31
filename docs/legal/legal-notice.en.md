@@ -10,7 +10,7 @@ NexSecCyber is intended for study, defensive research, and **authorized** pentes
 - [ ] Explicit scope: allowed hosts, URLs, APIs, ports, and test types
 - [ ] Execution window and emergency contacts defined
 - [ ] Agreed limits: no destructive attacks, no real data exfiltration, no impact to third parties
-- [ ] `.env` `TARGET` within the approved scope
+- [ ] Active Target Worker in the dashboard within the approved scope
 - [ ] Evidence will be treated as confidential
 
 ## Noisy tools

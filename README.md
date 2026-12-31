@@ -39,11 +39,11 @@ O dashboard roda em container multi-stage (Node builda React → Go embute `web/
 ## Início rápido
 
 ```bash
-cp .env.example .env    # edite TARGET, DASHBOARD_USER, DASHBOARD_PASSWORD e ZAP_API_KEY
-./start.sh
+cp .env.example .env    # edite DASHBOARD_USER, DASHBOARD_PASSWORD e ZAP_API_KEY
+./start.sh https://alvo-autorizado.example
 ```
 
-O `start.sh` exige confirmação `Yes` de autorização formal, valida `TARGET`, cria `workers/<host-do-alvo>/` com o template, builda `tools` e `dashboard` com progresso visível, sobe `zap` e `dashboard` e abre o shell Kali em `tools` com `EVIDENCE_DIR=/work/workers/<host>`.
+O `start.sh` aceita o alvo como argumento (`./start.sh <URL>`, que cadastra/ativa) ou usa o alvo ativo salvo em `targets/targets.json` (gerenciável no dashboard: **Target Workers** no menu lateral). Sem alvo ativo, `start.sh` e `tools` são bloqueados com aviso para cadastrar/selecionar e ativar um alvo. O entrypoint de `tools` aplica o alvo ativo automaticamente em cada novo container; não é necessário editar o `.env` nem rodar `start.sh` para trocar de alvo. Exige confirmação `Yes` de autorização formal, cria `workers/<host-do-alvo>/` com o template, builda `tools` e `dashboard` com progresso visível, sobe `zap` e `dashboard` e abre o shell Kali em `tools` com `TARGET` e `EVIDENCE_DIR=/work/workers/<host>`.
 
 Acesse o dashboard em <http://127.0.0.1:8787> e entre com `DASHBOARD_USER` (padrão `admin`) e `DASHBOARD_PASSWORD`.
 
@@ -51,7 +51,7 @@ Variáveis do `.env`:
 
 | Variável | Obrigatória | Padrão | Descrição |
 |---|---|---|---|
-| `TARGET` | sim | — | URL do alvo autorizado |
+| `TARGET` | não | — | Não usado; alvo ativo fica em `targets/targets.json` (dashboard **Target Workers**) |
 | `DASHBOARD_PASSWORD` | sim | — | Senha do dashboard |
 | `ZAP_API_KEY` | sim | — | API key do ZAP |
 | `DASHBOARD_USER` | não | `admin` | Usuário do dashboard |

@@ -63,8 +63,15 @@ RUN git init /root/nuclei-templates \
     && git -C /root/nuclei-templates checkout FETCH_HEAD \
     && rm -rf /root/nuclei-templates/.git
 
+COPY scripts/tools-entrypoint.sh /usr/local/bin/nexsec-entrypoint
+COPY scripts/tools-shell.sh /etc/profile.d/nexsec-target.sh
+RUN chmod +x /usr/local/bin/nexsec-entrypoint /etc/profile.d/nexsec-target.sh \
+    && printf '\n. /etc/profile.d/nexsec-target.sh\n' >> /etc/bash.bashrc \
+    && printf '\n. /etc/profile.d/nexsec-target.sh\n' >> /root/.bashrc
+
 WORKDIR /work
 
+ENTRYPOINT ["/usr/local/bin/nexsec-entrypoint"]
 CMD ["bash"]
 
 # ponytail: large layer first; split further only if builds get slow again.

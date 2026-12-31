@@ -44,8 +44,8 @@ NexSecCyber é um laboratório Docker para pentest web autorizado: ferramentas o
 
 ## Fluxo de trabalho
 
-1. Defina `TARGET` e credenciais no `.env` (modelo em `.env.example`).
-2. Rode `./start.sh` e confirme a autorização formal com `Yes`.
+1. Defina as credenciais no `.env` (modelo em `.env.example`); `TARGET` é opcional.
+2. Rode `./start.sh https://alvo-autorizado.example` (cadastra/ativa o alvo) ou `./start.sh` usando o alvo ativo do dashboard (**Target Workers**) e confirme a autorização formal com `Yes`. Sem alvo ativo, a execução é bloqueada.
 3. O script cria `workers/<host>/`, valida as variáveis, builda as imagens e abre o shell `tools`.
 4. Execute recon/scans e salve as saídas em `workers/<alvo>/evidence/<ferramenta>/`.
 5. Registre achados em `findings.json` ou `RELATORIO.md` (padrão em [Evidências](../dashboard/evidencias.md)).

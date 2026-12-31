@@ -25,12 +25,18 @@ Backend HTTP em Go (`dashboard/main.go`, `dashboard/store.go`, `dashboard/auth.g
 | `GET` | `/api/session` | — | `{"authenticated": bool}` |
 | `GET` | `/api/data` | — | `projects`, `findings`, `files`, `history`, `statuses` |
 | `POST` | `/api/sync` | `{}` | `{"projects": n, "findings": n, "files": n}` |
+| `GET` | `/api/targets` | — | `{"active": "<url>", "targets": ["<url>"]}` (`targets.json` em `DASHBOARD_TARGETS_DIR`) |
+| `POST` | `/api/targets` | `{"url": "https://...", "activate": true}` | adiciona/atualiza alvo e ativa; retorna estado |
+| `POST` | `/api/targets/active` | `{"url": "https://..."}` ou `{"url": ""}` | define alvo ativo ou **Nenhum** (`404` se não cadastrado) |
+| `POST` | `/api/targets/remove` | `{"url": "https://..."}` | remove alvo; limpa ativo se era o removido |
 | `POST` | `/api/findings/<id>/status` | `{"status": "closed", "note": "...", "note_only": false}` | `{"ok": true, "status": "closed"}` |
 | `POST` | `/api/history/<id>` | `{"note": "..."}` | `{"ok": true}` |
 | `DELETE` | `/api/history/<id>` | — | `{"ok": true}` |
 | `GET` | `/file` | query `project=<p>`, `path=<relpath>` | conteúdo do arquivo com validação de path e headers de segurança |
 
 </div>
+
+Armazenamento do alvo ativo: `targets.json` em `DASHBOARD_TARGETS_DIR` (`/config` no compose, host `./targets`), escrito de forma atômica e compartilhado com `tools`. Fluxo completo em [`targets.md`](../laboratorio/targets.md).
 
 Status aceitos: `open`, `closed`, `re-opened`, `risk-accepted`; aliases `close`, `reopen`/`reopened`, `re-open`, `risk-accept` e `risk-acepto` são normalizados.
 

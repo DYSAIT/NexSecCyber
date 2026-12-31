@@ -128,6 +128,46 @@ func TestStoreAndAPI(t *testing.T) {
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }
 
+func TestTargetsAPI(t *testing.T) {
+	s, _, _ := testServer(t)
+	s.targets = filepath.Join(t.TempDir(), "targets")
+	cookie := login(t, s)
+	auth := map[string]string{"Content-Type": "application/json", "Cookie": cookie}
+
+	w := req(t, s, http.MethodPost, "/api/targets", `{"url":"not-a-url"}`, auth)
+	if w.Code != http.StatusBadRequest {
+		t.Fatalf("url inválida aceita: %d", w.Code)
+	}
+	w = req(t, s, http.MethodPost, "/api/targets", `{"url":"https://a.example"}`, auth)
+	if w.Code != http.StatusOK {
+		t.Fatalf("add alvo %d: %s", w.Code, w.Body.String())
+	}
+	w = req(t, s, http.MethodPost, "/api/targets", `{"url":"https://b.example","activate":true}`, auth)
+	if w.Code != http.StatusOK {
+		t.Fatalf("add alvo b %d: %s", w.Code, w.Body.String())
+	}
+	w = req(t, s, http.MethodGet, "/api/targets", "", map[string]string{"Cookie": cookie})
+	var state targetsState
+	if err := json.Unmarshal(w.Body.Bytes(), &state); err != nil {
+		t.Fatal(err)
+	}
+	if state.Active != "https://b.example" || len(state.Targets) != 2 {
+		t.Fatalf("estado inesperado: %+v", state)
+	}
+	w = req(t, s, http.MethodPost, "/api/targets/active", `{"url":"https://a.example"}`, auth)
+	if err := json.Unmarshal(w.Body.Bytes(), &state); err != nil || state.Active != "https://a.example" {
+		t.Fatalf("ativar alvo: %d %+v %v", w.Code, state, err)
+	}
+	w = req(t, s, http.MethodPost, "/api/targets/active", `{"url":""}`, auth)
+	if err := json.Unmarshal(w.Body.Bytes(), &state); err != nil || state.Active != "" {
+		t.Fatalf("limpar alvo ativo: %d %+v %v", w.Code, state, err)
+	}
+	w = req(t, s, http.MethodPost, "/api/targets/remove", `{"url":"https://a.example"}`, auth)
+	if err := json.Unmarshal(w.Body.Bytes(), &state); err != nil || len(state.Targets) != 1 || state.Active != "" {
+		t.Fatalf("remover alvo: %d %+v %v", w.Code, state, err)
+	}
+}
+
 func TestParsing(t *testing.T) {
 	for label, want := range map[string]string{
 		"Crítica": "critical", "Alta": "high", "Alto": "high", "Média": "medium", "Médio": "medium",

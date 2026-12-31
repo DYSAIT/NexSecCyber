@@ -5,7 +5,7 @@ Alvo de exemplo: aplicação própria/autorizada atrás de Cloudflare WAF. Use j
 ## 0. Antes de testar
 
 - [ ] Autorização formal escrita (escopo, janela, contatos) arquivada
-- [ ] `TARGET` no `.env` dentro do escopo
+- [ ] Target Worker ativo no dashboard dentro do escopo aprovado
 - [ ] Confirmar que o baremetal só aceita tráfego HTTP(S) dos IPs da Cloudflare (impede bypass do WAF)
 - [ ] Staging/homologação disponível? Priorizar testes destrutivos/autenticados lá
 - [ ] Backup e plano de rollback; não executar ataques destrutivos/DoS em produção

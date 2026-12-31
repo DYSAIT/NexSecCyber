@@ -7,11 +7,6 @@ cat <<'EOF'
 O autor e a DYSAIT não se responsabilizam por uso indevido ou ilegal.
 Ao prosseguir, você declara possuir autorização formal para testar o alvo.
 EOF
-read -r -p "Você possui autorização formal para testar o alvo? [Yes/No]: " answer || answer=""
-if [[ ! "$answer" =~ ^[Yy][Ee][Ss]$ ]]; then
-  echo "Execução cancelada." >&2
-  exit 1
-fi
 
 [ -f .env ] || { echo "Arquivo .env não encontrado" >&2; exit 1; }
 while IFS= read -r line || [[ -n "$line" ]]; do
@@ -28,7 +23,62 @@ while IFS= read -r line || [[ -n "$line" ]]; do
   fi
   export "$key=$val"
 done < .env
-[ -n "${TARGET:-}" ] || { echo "TARGET não definido no .env" >&2; exit 1; }
+TARGETS_DIR="$PWD/targets"
+TARGETS_FILE="$TARGETS_DIR/targets.json"
+mkdir -p "$TARGETS_DIR"
+chmod 0777 "$TARGETS_DIR" 2>/dev/null || true
+
+save_target() {
+  python3 - "$TARGETS_FILE" "$1" <<'PY'
+import json, os, sys
+path, url = sys.argv[1], sys.argv[2]
+try:
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+except (FileNotFoundError, ValueError):
+    data = {}
+targets = [t for t in data.get("targets", []) if isinstance(t, str)]
+if url not in targets:
+    targets.append(url)
+tmp = path + ".tmp"
+with open(tmp, "w", encoding="utf-8") as f:
+    json.dump({"active": url, "targets": targets}, f, indent=2)
+    f.write("\n")
+os.replace(tmp, path)
+PY
+}
+
+read_active_target() {
+  [ -f "$TARGETS_FILE" ] || return 0
+  python3 - "$TARGETS_FILE" <<'PY'
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8") as f:
+        active = json.load(f).get("active", "")
+    if isinstance(active, str):
+        print(active)
+except (OSError, ValueError):
+    pass
+PY
+}
+
+if [ -n "${1:-}" ]; then
+  TARGET="$1"
+  save_target "$TARGET"
+else
+  TARGET=$(read_active_target)
+  [ -n "$TARGET" ] || {
+    echo "[ERRO] Nenhum Target Worker ativo. Cadastre ou selecione um alvo já cadastrado e clique em Ativar no dashboard (Target Workers), ou rode ./start.sh <URL>." >&2
+    exit 1
+  }
+fi
+export TARGET
+
+read -r -p "Você possui autorização formal para testar o alvo? [Yes/No]: " answer || answer=""
+if [[ ! "$answer" =~ ^[Yy][Ee][Ss]$ ]]; then
+  echo "Execução cancelada." >&2
+  exit 1
+fi
 [ -n "${DASHBOARD_PASSWORD:-}" ] || { echo "DASHBOARD_PASSWORD não definido no .env" >&2; exit 1; }
 [ -n "${ZAP_API_KEY:-}" ] || { echo "ZAP_API_KEY não definido no .env" >&2; exit 1; }
 

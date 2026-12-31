@@ -25,6 +25,6 @@ Comandos e exemplos em [ferramentas.md](ferramentas.md). Navegador headless na i
 - Containers usam `host-gateway` para acessar alvos no host via `host.docker.internal`.
 - API do ZAP exige `ZAP_API_KEY` e aceita apenas faixas privadas Docker/localhost.
 - `tools` não acessa `.env`, código ou `dashboard/`.
-- Variáveis obrigatórias no `.env`: `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`.
+- Variáveis obrigatórias no `.env`: `DASHBOARD_PASSWORD` e `ZAP_API_KEY`. O alvo ativo global fica em `targets/targets.json` (ver [`targets.md`](targets.md)) e é obrigatório para executar `start.sh`/`tools`; `tools` monta `./targets:/work/targets:ro` e lê o alvo no entrypoint/shell.
 
 Detalhes em [`seguranca.md`](seguranca.md).
