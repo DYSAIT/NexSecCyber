@@ -103,7 +103,7 @@
     transition:border-color .15s, box-shadow .15s; }
   .topbar .search:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px rgba(53,182,214,.12); }
   .topbar .search svg { flex:none; }
-  .topbar .search input { border:0; background:transparent; flex:1; min-width:0; outline:none; padding:0; font-size:13px; }
+  .topbar .search input { appearance:none; -webkit-appearance:none; border:0; border-radius:0; box-shadow:none; background:transparent; flex:1; min-width:0; outline:none; margin:0; padding:0; height:100%; font-size:13px; }
   .topbar select { height:40px; padding:0 32px 0 12px; border-radius:10px; font-size:13px; cursor:pointer;
     appearance:none; -webkit-appearance:none; background-color:var(--panel2);
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a8c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
