@@ -75,6 +75,6 @@ Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), im
 
 ## Referências
 
-- Implementação: `dashboard/web/src/App.jsx`, `dashboard/web/src/utils.js`, `dashboard/web/src/styles.css`.
+- Implementação: `dashboard/web/src/App.jsx`, `dashboard/web/src/components/`, `dashboard/web/src/utils.js`, `dashboard/web/src/styles.css`.
 - Arquitetura e fluxos: [Frontend](frontend.md).
 - Padrão de evidências e tags: [Evidências](evidencias.md).

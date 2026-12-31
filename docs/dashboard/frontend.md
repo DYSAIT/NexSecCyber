@@ -7,11 +7,12 @@ Frontend single-page do dashboard: React 19 + Vite 7, CSS vanilla (sem framework
 | Arquivo | Responsabilidade |
 |---|---|
 | `dashboard/web/src/main.jsx` | bootstrap do React; importa CSS do Quill e `styles.css` |
-| `dashboard/web/src/App.jsx` | telas, estado, filtros, polling, modais e componentes principais |
-| `dashboard/web/src/utils.js` | formatação, Markdown, syntax highlighting, sanitização e tags de acessibilidade |
+| `dashboard/web/src/App.jsx` | telas, estado, filtros, polling e composição dos componentes |
+| `dashboard/web/src/components/` | `Login`, `FileModal`, `NoteModal`, `FileGroups`, `Spark`, `FindingDescription`, `AccessTags` |
+| `dashboard/web/src/utils.js` | formatação, Markdown, syntax highlighting, sanitização, tags de acessibilidade e `readStored` (localStorage) |
 | `dashboard/web/src/styles.css` | tokens, temas claro/dark, layout e componentes |
 | `dashboard/web/vite.config.js` | build em `dist` e proxy `/api` + `/file` para `127.0.0.1:8787` no dev |
-| `dashboard/web/package.json` | `react`/`react-dom` ^19.2.0, `quill` 2.0.2, `vite` ^7.2.4 |
+| `dashboard/web/package.json` | versões fixas: `react`/`react-dom` 19.3.1, `quill` 2.0.2, `vite` 7.3.8, `@vitejs/plugin-react` 5.2.0 |
 
 ## Estrutura de componentes
 
@@ -104,7 +105,9 @@ Para desenvolvimento local, rode o backend Go em outro terminal com `DASHBOARD_P
 
 ## Manutenção
 
-- Componentes e estados novos ficam em `App.jsx` até justificar extração; helpers puros vão para `utils.js`.
+- Componentes de UI extraídos ficam em `dashboard/web/src/components/`; `App.jsx` mantém estado, filtros, polling e composição das telas. Helpers puros e `readStored` vão para `utils.js`.
+- Dependências do frontend são pinadas com versão exata em `package.json` (sem `^`); atualizações passam pelo `package-lock.json` e pelo CI (`npm ci`).
+- Parser de `findings.json`/`RELATORIO.md` e sync têm testes de borda em `dashboard/main_test.go` (`TestParseFindingsJSONEdges`, `TestParseFindingsMarkdownEdges`).
 - Estilos seguem os tokens de `styles.css` (sem cores hardcoded fora de tokens/badges temáticos); regras novas devem cobrir `:root[data-theme="dark"]` quando aplicável.
 - Alterações no frontend exigem rebuild do container (`docker compose up -d --build dashboard`) ou `npm run build` antes de `go run`/`go build`.
 - Contexto visual e tokens: [Design system](design-system.md). Contrato da API: [API e sincronização](api.md).

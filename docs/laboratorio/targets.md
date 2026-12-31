@@ -21,7 +21,8 @@ O **Target Worker** é o alvo autorizado em uso no laboratório. O alvo ativo fi
 - Montagens:
   - dashboard: `./targets:/config` (leitura/escrita; `DASHBOARD_TARGETS_DIR=/config`).
   - tools: `./targets:/work/targets:ro` (somente leitura).
-- O `start.sh` cria `targets/` com permissão de escrita (`0777`) para o usuário não-root do dashboard e grava o JSON via `python3`.
+- O `start.sh` cria `targets/` e aplica `chmod 0770`, exportando `TARGETS_GID` (padrão: `id -g` do usuário); o serviço `dashboard` entra no mesmo grupo via `group_add: ["${TARGETS_GID:-1000}"]`, permitindo escrita pelo processo non-root do container sem abrir a permissão para outros usuários.
+- Escrita no dashboard é atômica (arquivo temporário com permissão `0644` + rename); o `start.sh` grava o JSON via `python3`.
 - Escrita no dashboard é atômica (arquivo temporário + rename).
 
 ## Dashboard

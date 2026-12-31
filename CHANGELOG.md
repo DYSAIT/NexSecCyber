@@ -1,5 +1,65 @@
 # Changelog
 
+## [v0.9.1] - 2026-12-31
+- fix(dashboard): corrige borda interna do input de busca (29d77dd)
+- docs: atualiza CHANGELOG v0.9.0 (3e4e221)
+
+## [v0.9.0] - 2026-12-31
+- feat(dashboard): usa numeração global sequencial e busca exata por número (c3ddc88)
+- docs: atualiza CHANGELOG v0.8.0 (6867188)
+
+## [v0.8.0] - 2026-12-31
+- feat(targets): gerencia Target Workers no dashboard e aplica alvo ativo global no tools (7b7af43)
+- docs: atualiza CHANGELOG v0.7.0 (4759fd1)
+
+## [v0.7.0] - 2026-12-31
+- fix(dashboard): remove projetos de workers excluídos no sync (7a5f259)
+- fix(dashboard): permite scroll na aba de evidências e documenta combinação do Obscura (96727be)
+- feat(lab): add Obscura stealth browser to tools image (9f5a30f)
+- docs: atualiza CHANGELOG v0.6.7 (922235a)
+
+## [v0.6.7] - 2026-12-31
+- docs: add llms.txt artifacts to MkDocs build (22f757d)
+- docs: atualiza CHANGELOG v0.6.6 (435a2c4)
+
+## [v0.6.6] - 2026-12-31
+- docs: add dashboard and lab sections, Laravel-style theme and Obscura docs (b83b777)
+- docs: atualiza CHANGELOG v0.6.5 (ff6b717)
+
+## [v0.6.5] - 2026-12-31
+- docs: simplify documentation content and improve readability (a8ada33)
+- docs: organize MkDocs folders and add LICENSE link (f17c073)
+- docs: atualiza CHANGELOG v0.6.4 (be35e25)
+
+## [v0.6.4] - 2026-12-31
+- fix(docs): make MkDocs content full width (f3395f5)
+- docs: atualiza CHANGELOG v0.6.3 (bb06e53)
+
+## [v0.6.3] - 2026-12-31
+- docs: migrate GitHub Pages to MkDocs (ded7242)
+- docs: atualiza CHANGELOG v0.6.2 (97bedf3)
+
+## [v0.6.2] - 2026-12-31
+- docs: add GitHub Pages documentation site (e5a92c3)
+- docs: atualiza CHANGELOG v0.6.1 (12abfda)
+
+## [v0.6.1] - 2026-12-31
+- docs(design-system): document accessibility tags (73b439c)
+- fix(dashboard): fix accessibility tag color specificity (1ad7fff)
+- docs: atualiza CHANGELOG v0.6.0 (c18a58d)
+
+## [v0.6.0] - 2026-12-31
+- feat(dashboard): add accessibility tags to findings (d09f8eb)
+- docs: atualiza CHANGELOG v0.5.0 (0163fb8)
+
+## [v0.5.0] - 2026-12-31
+- feat(dashboard): tema claro padrão, dark opcional e fix carregamento pós-login (e92240d)
+- docs: atualiza CHANGELOG v0.4.4 (971fd7a)
+
+## [v0.4.4] - 2026-12-30
+- fix(dashboard): ignora placeholder do template em RELATORIO.md (8774864)
+- docs: atualiza CHANGELOG v0.4.3 (7237efd)
+
 ## [v0.4.3] - 2026-12-30
 - docs: atualiza documentacao de sync, seguranca e evidencias (84ee91e)
 - chore(security): fixa dependencias e endurece parser do env (a247a17)

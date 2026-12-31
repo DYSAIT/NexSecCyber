@@ -270,3 +270,11 @@ export function renderNote(note) {
 export function noteToEditorHtml(note) {
   return /^\s*</.test(note) ? sanitizeNoteHtml(note) : renderNote(note);
 }
+
+export function readStored(key, fallback) {
+  try {
+    return localStorage.getItem(key) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}

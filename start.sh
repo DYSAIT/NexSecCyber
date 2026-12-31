@@ -26,7 +26,8 @@ done < .env
 TARGETS_DIR="$PWD/targets"
 TARGETS_FILE="$TARGETS_DIR/targets.json"
 mkdir -p "$TARGETS_DIR"
-chmod 0777 "$TARGETS_DIR" 2>/dev/null || true
+export TARGETS_GID="${TARGETS_GID:-$(id -g)}"
+chmod 0770 "$TARGETS_DIR" 2>/dev/null || true
 
 save_target() {
   python3 - "$TARGETS_FILE" "$1" <<'PY'
