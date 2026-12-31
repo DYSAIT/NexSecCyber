@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.9.1] - 2026-12-31
+- fix(dashboard): corrige borda interna do input de busca (29d77dd)
+- docs: atualiza CHANGELOG v0.9.0 (3e4e221)
+
 ## [v0.9.0] - 2026-12-31
 - feat(dashboard): usa numeração global sequencial e busca exata por número (c3ddc88)
 - docs: atualiza CHANGELOG v0.8.0 (6867188)
