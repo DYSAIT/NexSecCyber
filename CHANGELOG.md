@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.9.4] - 2026-12-31
+- docs(seguranca): documenta diretiva shellcheck em scripts sourced (4f63154)
+- fix(ci): adiciona diretiva shellcheck ao script sourced do tools (57b8389)
+- docs: atualiza CHANGELOG v0.9.3 (57dba2b)
+
 ## [v0.9.3] - 2026-12-31
 - feat(dashboard): reorganiza aba de evidencias (93a8c4b)
 - feat(dashboard): melhora acessibilidade e carregamento do frontend (10499c0)
