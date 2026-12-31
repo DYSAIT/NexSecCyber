@@ -84,7 +84,7 @@ Sem key, a API recusa (`API key incorrect or not supplied`).
 ## Scripts e CI
 
 - `start.sh` não usa `source .env`: aceita só `KEY=valor`, ignora vazias/comentários, remove aspas externas e rejeita linhas inválidas; valida `DASHBOARD_PASSWORD` e `ZAP_API_KEY`, e resolve `TARGET` por argumento posicional ou `targets/targets.json` (dashboard); sem alvo ativo, aborta com aviso.
-- `.github/workflows/ci.yml` (push/PR em `main`/`develop`): build do frontend, `go test ./...`, `go vet ./...` e `shellcheck start.sh scripts/*.sh`.
+- `.github/workflows/ci.yml` (push/PR em `main`/`develop`): build do frontend, `go test ./...`, `go vet ./...` e `shellcheck start.sh scripts/*.sh`. Scripts *sourced* (como `scripts/tools-shell.sh`, carregado em `/etc/profile.d/`) declaram `# shellcheck shell=bash` no topo em vez de shebang.
 - `.github/workflows/release.yml`: tags `v*.*.*` atualizam `CHANGELOG.md` na `main` e criam a GitHub Release.
 
 ## Avaliações externas
