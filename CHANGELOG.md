@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.6.2] - 2026-12-31
+- docs: add GitHub Pages documentation site (e5a92c3)
+- docs: atualiza CHANGELOG v0.6.1 (12abfda)
+
 ## [v0.6.1] - 2026-12-31
 - docs(design-system): document accessibility tags (73b439c)
 - fix(dashboard): fix accessibility tag color specificity (1ad7fff)
