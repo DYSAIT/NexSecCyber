@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.9.3] - 2026-12-31
+- feat(dashboard): reorganiza aba de evidencias (93a8c4b)
+- feat(dashboard): melhora acessibilidade e carregamento do frontend (10499c0)
+- docs: atualiza CHANGELOG v0.9.2 (ff35ada)
+
 ## [v0.9.2] - 2026-12-31
 - docs(release): adiciona comando /release ao Claude Code (6bea2ca)
 - chore(dashboard): extrai componentes, fixa deps e endurece targets (010d7c5)
