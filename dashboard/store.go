@@ -125,6 +125,7 @@ type Project struct {
 
 type Finding struct {
 	ID            int64    `json:"id"`
+	Number        int64    `json:"number"`
 	ProjectID     int64    `json:"project_id"`
 	Project       string   `json:"project"`
 	Title         string   `json:"title"`
@@ -894,6 +895,7 @@ func loadData(dbPath string) (DataResponse, error) {
 		if cvss.Valid {
 			f.CVSS = &cvss.Float64
 		}
+		f.Number = int64(len(resp.Findings) + 1)
 		resp.Findings = append(resp.Findings, f)
 	}
 	rows.Close()

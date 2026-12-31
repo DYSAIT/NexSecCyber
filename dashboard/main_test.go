@@ -84,8 +84,20 @@ func TestStoreAndAPI(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &data); err != nil {
 		t.Fatal(err)
 	}
-	if len(data.Findings) != 1 || data.Findings[0].EvidenceCount != 1 {
+	if len(data.Findings) != 1 || data.Findings[0].EvidenceCount != 1 || data.Findings[0].Number != 1 {
 		t.Fatalf("findings inesperados: %+v", data.Findings)
+	}
+	w = req(t, s, http.MethodGet, "/api/findings/1", "", auth)
+	if w.Code != http.StatusOK {
+		t.Fatalf("busca por número %d: %s", w.Code, w.Body.String())
+	}
+	var byNumber Finding
+	if err := json.Unmarshal(w.Body.Bytes(), &byNumber); err != nil || byNumber.Number != 1 || byNumber.Title == "" {
+		t.Fatalf("achado por número inválido: %+v %v", byNumber, err)
+	}
+	w = req(t, s, http.MethodGet, "/api/findings/999", "", auth)
+	if w.Code != http.StatusNotFound {
+		t.Fatalf("número inexistente deveria dar 404: %d", w.Code)
 	}
 	fid := data.Findings[0].ID
 	if data.Files[0].Relpath != "evidence/manual/poc.html" && data.Files[1].Relpath != "evidence/manual/poc.html" {

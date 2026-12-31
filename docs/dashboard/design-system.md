@@ -28,7 +28,7 @@ Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), im
 ## Layout
 
 - **Rail esquerdo** (`.rail`): recolhido `96px` ou aberto `212px`, transição `.18s`; estado em `localStorage` (`railOpen`). Contém logo por tema (`/logo-light.png` ou `/logo-dark.png`), nome do projeto e navegação **Vulnerabilidades** / **Evidências** / **Target Workers** (abre o modal de gerenciamento de alvos com opção **Nenhum** e aviso quando não há alvo ativo); toggle flutua sobre a borda direita.
-- **Topbar** (`.topbar`): busca, seletor de worker (`#project` com destaque ciano), filtro de status, filtro de categoria (só em Evidências), pill de auto-sync, botão de tema e **Sair**.
+- **Topbar** (`.topbar`): busca (placeholder “Buscar #ID, título, CWE, descrição, arquivo…”; `#N` faz busca exata pelo número global), seletor de worker (`#project` com destaque ciano), filtro de status, filtro de categoria (só em Evidências), pill de auto-sync, botão de tema e **Sair**.
 - **Conteúdo** (`.overview-layout`): coluna principal flexível + lateral de `260px` com Resumo, Arquivos, Severidade, Progresso e Atividade.
   - Aba **Vulnerabilidades**: lista (`0.8fr`) + detalhe (`1.2fr`), com scroll interno.
   - Aba **Evidências**: grupos `<details>` por categoria dentro de `.panel` (`flex:1; min-height:0; overflow:auto`), garantindo scroll interno quando a lista excede a altura do card.
@@ -54,7 +54,8 @@ Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), im
 
 ### Achados e evidências
 
-- **Finding card** (`.finding`): borda esquerda pela severidade, título, badges de severidade/status e metadados (projeto, CWE, CVSS, evidências); selecionado com destaque `--selected`.
+- **Finding card** (`.finding`): borda esquerda pela severidade, número global `#N` (`.fid`, vindo de `finding.number`), título, badges de severidade/status e metadados (projeto, CWE, CVSS, evidências); selecionado com destaque `--selected`.
+- **Numeração global:** `#N` é único e sequencial `1..N` entre todos os workers (sem herdar buracos do ID interno do SQLite); o detalhe repete `#N` no título.
 - **Detail** (`.detail`): badges, título, metadados em chips, seletor de status, descrição, resolução em bloco verde e evidências vinculadas.
 - **Descrição com acessibilidade:** bloco `.acc-box` com barra lateral colorida pela primeira tag + badges `.access-tags .t-*`; `DETALHE:` em seção separada. Tags nunca aparecem na lista.
 - **Histórico:** itens `.hist-item` com transição de status, data/hora (`fmtTime`, `America/Sao_Paulo`), anotação renderizada e ações **Editar**/**Excluir**.

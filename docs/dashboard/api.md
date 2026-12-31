@@ -24,6 +24,7 @@ Backend HTTP em Go (`dashboard/main.go`, `dashboard/store.go`, `dashboard/auth.g
 | `POST` | `/api/logout` | `{}` | `{"ok": true}`; invalida sessão |
 | `GET` | `/api/session` | — | `{"authenticated": bool}` |
 | `GET` | `/api/data` | — | `projects`, `findings`, `files`, `history`, `statuses` |
+| `GET` | `/api/findings/<number>` | — | retorna o achado pelo `number` global sequencial (`404` se não existir) |
 | `POST` | `/api/sync` | `{}` | `{"projects": n, "findings": n, "files": n}` |
 | `GET` | `/api/targets` | — | `{"active": "<url>", "targets": ["<url>"]}` (`targets.json` em `DASHBOARD_TARGETS_DIR`) |
 | `POST` | `/api/targets` | `{"url": "https://...", "activate": true}` | adiciona/atualiza alvo e ativa; retorna estado |
@@ -46,7 +47,7 @@ Status aceitos: `open`, `closed`, `re-opened`, `risk-accepted`; aliases `close`,
 {
   "projects": [{"id": 1, "name": "exemplo.test", "target": "exemplo.test", "findings": 2, "files": 8}],
   "findings": [{
-    "id": 1, "project_id": 1, "project": "exemplo.test", "title": "...",
+    "id": 1, "number": 1, "project_id": 1, "project": "exemplo.test", "title": "...",
     "severity": "medium", "status": "open", "status_note": null,
     "description": "...", "resolution": "...", "cwe": "CWE-79", "cvss": 6.1,
     "source_file": "findings.json", "evidence_count": 2
@@ -71,6 +72,7 @@ Status aceitos: `open`, `closed`, `re-opened`, `risk-accepted`; aliases `close`,
 - **Projetos:** um registro por pasta de `workers/`.
 - **Findings:** ordem de leitura `findings.json` com achados → `RELATORIO.md` (`## Achados`, também quando o JSON está vazio) → JSON vazio. JSON inválido é logado e o projeto é ignorado sem afetar os demais.
 - **Identidade:** usa `id` estável do JSON como chave; sem `id`, deriva do título (`slug`). Editar o título mantém ID/status/histórico enquanto o `id` não mudar.
+- **Numeração:** `id` é a PK interna do SQLite (usada pela API); `number` é a numeração global sequencial `1..N` dos achados ativos, calculada por ordem de `id` e exibida como `#N` no dashboard (sem buracos entre workers).
 - **Arquivamento:** achados ausentes na fonte viram `archived=1`, não são apagados, e reaparecem com o mesmo ID/status/histórico.
 - **Campos:** severidade normalizada (`critical`, `high`, `medium`, `low`, `info`); severidades PT (`Alta`, `Média`, `Baixa`, `Crítica`) e CVSS do Markdown são reconhecidos, ignorando prefixo de versão.
 - **Arquivos:** percorre a árvore ignorando symlinks; registra `relpath`, `kind`, tamanho, `mtime` e `sha256` (recalculado só quando tamanho/mtime mudam). Vincula ao finding por campo `evidence` ou heurística de nome citado na descrição.

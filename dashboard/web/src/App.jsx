@@ -574,13 +574,16 @@ export default function App() {
   const inScope = useMemo(() => {
     if (!data) return { findings: [], files: [] };
     const q = search.trim().toLowerCase();
+    const exactNumber = /^#(\d+)$/.exec(q);
     const findings = data.findings.filter(
       (f) =>
         (!project || f.project === project) &&
         (!q ||
-          (f.title + ' ' + (f.description || '') + ' ' + (f.cwe || '') + ' ' + f.project)
-            .toLowerCase()
-            .includes(q)),
+          (exactNumber
+            ? f.number === Number(exactNumber[1])
+            : (f.title + ' ' + (f.description || '') + ' ' + (f.cwe || '') + ' ' + f.project + ' #' + f.number)
+                .toLowerCase()
+                .includes(q))),
     );
     const files = data.files.filter(
       (f) =>
@@ -804,7 +807,7 @@ export default function App() {
               </svg>
               <input
                 aria-label="Buscar vulnerabilidades e evidências"
-                placeholder="Buscar título, CWE, descrição, arquivo…"
+                placeholder="Buscar #ID, título, CWE, descrição, arquivo…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -919,7 +922,7 @@ export default function App() {
                           onClick={() => setSelected(f.id)}
                         >
                           <div className="title">
-                            <span className="fid">#{f.id}</span> {f.title}
+                            <span className="fid">#{f.number}</span> {f.title}
                           </div>
                           <div className="top">
                             <span className={`badge b-${f.severity}`}>{f.severity}</span>
@@ -945,7 +948,7 @@ export default function App() {
                           <span className={`badge b-${selectedFinding.status}`}>{selectedFinding.status}</span>
                         </div>
                         <h2>
-                          #{selectedFinding.id} {selectedFinding.title}
+                          #{selectedFinding.number} {selectedFinding.title}
                         </h2>
                         <div className="dmeta">
                           <span>{selectedFinding.project}</span>
