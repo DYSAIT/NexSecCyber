@@ -8,6 +8,7 @@ Dashboard local de vulnerabilidades e evidências: backend Go + SQLite lendo `wo
 - [Design system](design-system.md) — tokens, temas, layout, componentes e acessibilidade.
 - [API e sincronização](api.md) — endpoints, modelo de dados, sync e banco SQLite.
 - [Evidências](evidencias.md) — estrutura de pastas, `findings.json` e tags de acessibilidade.
+- [Target Workers](../laboratorio/targets.md) — alvo ativo global em `targets/targets.json`, gerenciado pelo dashboard.
 - [Workers](workers.md) — organização por alvo e log de autorização.
 
 ## Rodar

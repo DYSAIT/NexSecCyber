@@ -26,12 +26,12 @@ Modelo em [`.env.example`](https://github.com/DYSAIT/NexSecCyber/blob/main/.env.
 
 ```bash
 cp .env.example .env
-# edite TARGET, DASHBOARD_USER, DASHBOARD_PASSWORD e ZAP_API_KEY
+# edite DASHBOARD_USER, DASHBOARD_PASSWORD e ZAP_API_KEY
 ```
 
 | Variável | Obrigatória | Padrão | Descrição |
 |---|---|---|---|
-| `TARGET` | sim | — | URL do alvo autorizado |
+| `TARGET` | não | — | Não usado; alvo ativo fica em `targets/targets.json` (dashboard **Target Workers**) |
 | `DASHBOARD_PASSWORD` | sim | — | Senha do login do dashboard |
 | `ZAP_API_KEY` | sim | — | API key do ZAP (`openssl rand -hex 16`) |
 | `DASHBOARD_USER` | não | `admin` | Usuário do login do dashboard |
@@ -44,14 +44,17 @@ O `.env` é lido linha a linha (`KEY=valor`); comandos não são executados e as
 ## Início pelo `start.sh`
 
 ```bash
-./start.sh
+./start.sh https://alvo-autorizado.example
 ```
 
-1. Exibe o aviso legal e exige resposta `Yes` para confirmar autorização formal.
-2. Lê `.env` e valida `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`.
-3. Cria `workers/<host-do-alvo>/`, copia `templates/projeto/` e registra o aceite em `.aceite-autorizacao.log`.
-4. Rebuilda `tools` e `dashboard` (`docker compose --progress=auto build tools dashboard`).
-5. Sobe `zap` e `dashboard` e abre o shell em `tools` com `EVIDENCE_DIR=/work/workers/<host>`.
+1. Exibe o aviso legal e lê `.env` (credenciais).
+2. Resolve o alvo: argumento posicional (`./start.sh <URL>`, cadastra/ativa) ou alvo ativo em `targets/targets.json` (trocado no dashboard). Sem alvo ativo, aborta com aviso para cadastrar/selecionar e ativar um alvo.
+3. Exige resposta `Yes` para confirmar autorização formal e valida `DASHBOARD_PASSWORD` e `ZAP_API_KEY`.
+4. Cria `workers/<host-do-alvo>/`, copia `templates/projeto/` e registra o aceite em `.aceite-autorizacao.log`.
+5. Rebuilda `tools` e `dashboard` (`docker compose --progress=auto build tools dashboard`).
+6. Sobe `zap` e `dashboard` e abre o shell em `tools` com `TARGET` e `EVIDENCE_DIR=/work/workers/<host>`.
+
+Trocar de alvo é direto no dashboard (**Target Workers** no menu lateral): ativar/adicionar já atualiza `targets/targets.json` sem alterar o filtro **Todos os workers**; o alvo ativo é global — o entrypoint da imagem `tools` lê `targets.json` a cada novo shell/container e exporta `TARGET` e `EVIDENCE_DIR` automaticamente (sem rodar `start.sh`); em shells Bash já abertos, `PROMPT_COMMAND` relê o JSON a cada prompt, então trocar o alvo no dashboard reflete no terminal aberto sem reiniciar. O `.env` não muda. A opção **Nenhum** limpa o alvo ativo; nesse caso o dashboard avisa, o `start.sh` e o entrypoint de `tools` recusam executar até cadastrar/selecionar e ativar um alvo, e shells abertos mostram `[ERRO] Nenhum Target Worker ativo...` e limpam `TARGET`/`EVIDENCE_DIR`.
 
 Portas ocupadas? Sobrescreva no comando:
 
@@ -106,7 +109,8 @@ O `Dockerfile` usa layers e cache BuildKit para rebuilds rápidos:
 |---|---|
 | `Bind for 127.0.0.1:8080 failed` | pare o stack antigo ou use `ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh` |
 | Aviso de network `pentest` antiga | a network é por projeto (`nexseccyber_pentest`); pare o stack antigo ou remova a órfã |
-| `.env não encontrado` / `TARGET não definido` | crie `.env` a partir de `.env.example` com `TARGET=<url autorizada>` |
+| `.env não encontrado` | crie `.env` a partir de `.env.example` |
+| `Nenhum Target Worker ativo` | cadastre/selecione e ative um alvo no dashboard (**Target Workers**) ou rode `./start.sh <URL>` |
 | `DASHBOARD_PASSWORD`/`ZAP_API_KEY não definido` | preencha as variáveis obrigatórias |
 | `Linha inválida no .env` | use somente linhas `KEY=valor`; comentários `#` e linhas vazias são aceitos |
 | Login do dashboard `401` | confira usuário/senha e recrie o container: `docker compose up -d --force-recreate dashboard` |

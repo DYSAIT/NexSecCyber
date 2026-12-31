@@ -10,3 +10,5 @@ dashboard/dashboard
 !dashboard/web/dist/.gitkeep
 
 site/
+
+targets/

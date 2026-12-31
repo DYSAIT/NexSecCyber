@@ -67,7 +67,8 @@ Preferências e filtros são persistidos em `localStorage`: `search`, `worker`, 
 2. **Troca de status:** botões do detalhe chamam `POST /api/findings/<id>/status` e recarregam com `load(true)`.
 3. **Nova anotação (`+` no Histórico):** abre `NoteModal` com Quill 2; salva HTML semântico sanitizado via `POST /api/findings/<id>/status` com `note_only: true`, preservando o status atual.
 4. **Editar/excluir anotação:** edição via `POST /api/history/<id>`; exclusão com `confirm` + `DELETE /api/history/<id>`.
-5. **Evidências:** `FileGroups` agrupa por `fileTool`: `Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>` e `Relatórios`; clique abre `FileModal`; Ctrl/Cmd/Shift/botão do meio abre em nova aba.
+5. **Target Workers:** `TargetsModal` gerencia os alvos globais (`GET/POST /api/targets*`), com estado em `targetsData`, polling de 5 s e opção **Nenhum**; abrir/fechar pelo item **Target Workers** no rail.
+6. **Evidências:** `FileGroups` agrupa por `fileTool`: `Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>` e `Relatórios`; clique abre `FileModal`; Ctrl/Cmd/Shift/botão do meio abre em nova aba.
 6. **Preview:** Markdown renderizado localmente; JSON/JSONL indentados; código com highlighting próprio; imagens e PDFs em viewer; demais extensões como texto; HTML é exibido como texto (escapado).
 7. **Atalhos:** `Esc` fecha `NoteModal`/`FileModal`; `Ctrl/Cmd+Enter` e `Ctrl/Cmd+S` salvam anotação; clique fora não fecha modais.
 

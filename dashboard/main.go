@@ -36,6 +36,7 @@ var plainTextExt = map[string]bool{
 type server struct {
 	workers    string
 	db         string
+	targets    string
 	web        fs.FS
 	extraHosts map[string]bool
 	auth       *authManager
@@ -49,9 +50,14 @@ func newServer(workers, db string, web fs.FS, auth *authManager) *server {
 			extra[h] = true
 		}
 	}
+	targets := strings.TrimSpace(os.Getenv("DASHBOARD_TARGETS_DIR"))
+	if targets == "" {
+		targets = "targets"
+	}
 	return &server{
 		workers:    workers,
 		db:         db,
+		targets:    targets,
 		web:        web,
 		extraHosts: extra,
 		auth:       auth,
@@ -149,6 +155,12 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, http.StatusOK, data)
+	case r.URL.Path == "/api/targets":
+		s.handleTargets(w, r)
+	case r.URL.Path == "/api/targets/active":
+		s.handleTargetActive(w, r)
+	case r.URL.Path == "/api/targets/remove":
+		s.handleTargetRemove(w, r)
 	case r.URL.Path == "/api/sync" && r.Method == http.MethodPost:
 		if !requireJSON(w, r) {
 			return

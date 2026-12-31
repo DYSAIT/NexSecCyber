@@ -26,6 +26,7 @@ nav:
   - Laboratório:
       - Visão geral: laboratorio/visao-geral.md
       - Uso: laboratorio/uso.md
+      - Target Workers: laboratorio/targets.md
       - Serviços: laboratorio/servicos.md
       - Ferramentas: laboratorio/ferramentas.md
       - Obscura Browser: laboratorio/obscura.md

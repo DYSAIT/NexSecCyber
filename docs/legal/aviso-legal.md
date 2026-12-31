@@ -10,7 +10,7 @@ O NexSecCyber é destinado a estudo, pesquisa defensiva e pentest **autorizado**
 - [ ] Escopo explícito: hosts, URLs, APIs, portas e tipos de teste permitidos
 - [ ] Janela de execução e contatos de emergência definidos
 - [ ] Limites acordados: sem ataques destrutivos, sem exfiltração de dados reais, sem afetar terceiros
-- [ ] `TARGET` do `.env` dentro do escopo aprovado
+- [ ] Target Worker ativo no dashboard dentro do escopo aprovado
 - [ ] Evidências serão tratadas como confidenciais
 
 ## Ferramentas ruidosas

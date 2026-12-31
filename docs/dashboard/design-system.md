@@ -27,7 +27,7 @@ Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), im
 
 ## Layout
 
-- **Rail esquerdo** (`.rail`): recolhido `96px` ou aberto `212px`, transição `.18s`; estado em `localStorage` (`railOpen`). Contém logo por tema (`/logo-light.png` ou `/logo-dark.png`), nome do projeto e navegação **Vulnerabilidades** / **Evidências**; toggle flutua sobre a borda direita.
+- **Rail esquerdo** (`.rail`): recolhido `96px` ou aberto `212px`, transição `.18s`; estado em `localStorage` (`railOpen`). Contém logo por tema (`/logo-light.png` ou `/logo-dark.png`), nome do projeto e navegação **Vulnerabilidades** / **Evidências** / **Target Workers** (abre o modal de gerenciamento de alvos com opção **Nenhum** e aviso quando não há alvo ativo); toggle flutua sobre a borda direita.
 - **Topbar** (`.topbar`): busca, seletor de worker (`#project` com destaque ciano), filtro de status, filtro de categoria (só em Evidências), pill de auto-sync, botão de tema e **Sair**.
 - **Conteúdo** (`.overview-layout`): coluna principal flexível + lateral de `260px` com Resumo, Arquivos, Severidade, Progresso e Atividade.
   - Aba **Vulnerabilidades**: lista (`0.8fr`) + detalhe (`1.2fr`), com scroll interno.
@@ -45,6 +45,12 @@ Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), im
 - **Progresso:** donut CSS com percentual resolvido (`closed` + `risk-accepted`) e contagem por status.
 - **Atividade:** SVG inline `260×90` com área/linha dos últimos 10 dias por `mtime`; cabeçalho recolhível com `aria-expanded`.
 - **Tabs** (`.seg`): alternância entre Vulnerabilidades e Evidências; botões com ícone + label e estado ativo com borda `--accent`.
+
+### Target Workers
+
+- **Target Workers** no rail abre `TargetsModal`: campo URL + **Adicionar**, lista com **Ativar**/**Remover**, item **Nenhum** e alerta `role="alert"` quando `active` está vazio.
+- Modal usa `.modal-box.note-box.target-box`/`target-body`/`target-list`/`target-item` (item ativo destacado com `--accent-soft`).
+- Trocar o alvo não altera o seletor de workers nem o filtro **Todos os workers**.
 
 ### Achados e evidências
 

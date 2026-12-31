@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Quill from 'quill';
+import TargetsModal from './TargetsModal.jsx';
 import {
   SEV, SEV_RANK, SEV_LABEL, SEV_COLOR, ST_COLOR,
   esc, fmtTime, size, fileLink, toolLabel, toolOrder, fileTool, fileRest,
@@ -440,6 +441,8 @@ export default function App() {
   const [activityOpen, setActivityOpen] = useState(() => readStored('activityOpen', '1') !== '0');
   const [fileModal, setFileModal] = useState(null);
   const [noteModal, setNoteModal] = useState(null);
+  const [targetsData, setTargetsData] = useState({ active: '', targets: [] });
+  const [targetModal, setTargetModal] = useState(false);
 
   const load = useCallback(async (force = false) => {
     try {
@@ -468,6 +471,22 @@ export default function App() {
       setLoadError('Falha de conexão com o dashboard');
     }
   }, []);
+
+  const loadTargets = useCallback(async () => {
+    try {
+      const res = await fetch('/api/targets');
+      if (res.ok) setTargetsData(await res.json());
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!authed) return undefined;
+    loadTargets();
+    const id = setInterval(() => {
+      if (!document.hidden) loadTargets();
+    }, 5000);
+    return () => clearInterval(id);
+  }, [authed, loadTargets]);
 
   useEffect(() => {
     fetch('/api/session')
@@ -501,12 +520,13 @@ export default function App() {
   useEffect(() => {
     const onKey = (e) => {
       if (e.key !== 'Escape') return;
-      if (noteModal) setNoteModal(null);
+      if (targetModal) setTargetModal(false);
+      else if (noteModal) setNoteModal(null);
       else if (fileModal) setFileModal(null);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [noteModal, fileModal]);
+  }, [noteModal, fileModal, targetModal]);
 
   useEffect(() => {
     document.querySelector('.app')?.classList.toggle('rail-open', railOpen);
@@ -757,6 +777,21 @@ export default function App() {
               <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
             </svg>
             <span className="nav-label">Evidências</span>
+          </button>
+          <button
+            className={targetModal ? 'active' : ''}
+            type="button"
+            title="Target Workers"
+            aria-label="Gerenciar Target Workers"
+            aria-expanded={targetModal}
+            onClick={() => setTargetModal(true)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="7" />
+              <circle cx="12" cy="12" r="2.5" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            </svg>
+            <span className="nav-label">Target Workers</span>
           </button>
         </nav>
 
@@ -1120,6 +1155,13 @@ export default function App() {
         </section>
       </div>
 
+      {targetModal ? (
+        <TargetsModal
+          state={targetsData}
+          onClose={() => setTargetModal(false)}
+          onChanged={(next) => setTargetsData(next)}
+        />
+      ) : null}
       {fileModal ? <FileModal url={fileModal.url} title={fileModal.title} onClose={() => setFileModal(null)} /> : null}
       {noteModal ? (
         <NoteModal

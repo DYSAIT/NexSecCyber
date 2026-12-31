@@ -8,7 +8,7 @@ Arquivo `.env` na raiz (modelo em [`.env.example`](https://github.com/DYSAIT/Nex
 
 | Variável | Obrigatória | Padrão | Descrição |
 |---|---|---|---|
-| `TARGET` | sim | — | URL do alvo autorizado |
+| `TARGET` | não | — | Não usado; alvo ativo fica em `targets/targets.json` (dashboard **Target Workers**) |
 | `DASHBOARD_USER` | não | `admin` | Usuário do login do dashboard |
 | `DASHBOARD_PASSWORD` | sim | — | Senha do dashboard |
 | `ZAP_API_KEY` | sim | — | API key do ZAP (`openssl rand -hex 16`) |
@@ -19,7 +19,7 @@ Arquivo `.env` na raiz (modelo em [`.env.example`](https://github.com/DYSAIT/Nex
 
 ```bash
 cp .env.example .env
-# edite TARGET, DASHBOARD_USER, DASHBOARD_PASSWORD e ZAP_API_KEY
+# edite DASHBOARD_USER, DASHBOARD_PASSWORD e ZAP_API_KEY
 openssl rand -hex 16   # gera API key forte para o ZAP
 ```
 
@@ -75,7 +75,7 @@ Sem key, a API recusa (`API key incorrect or not supplied`).
 
 ## Containers e supply chain
 
-- `tools` monta apenas `./workers:/work/workers`; `dashboard` monta `./workers` como `:ro` e persiste SQLite no volume `dashboard_data`.
+- `tools` monta `./workers:/work/workers` e `./targets:/work/targets:ro` (entrypoint lê `targets.json` e exporta `TARGET`/`EVIDENCE_DIR`); `dashboard` monta `./workers` como `:ro`, `./targets:/config` para o cadastro/alvo ativo e persiste SQLite no volume `dashboard_data`. `targets/` é ignorado no Git e criado com permissão de escrita pelo `start.sh`.
 - Imagens fixadas por digest: `kalilinux/kali-rolling`, `ghcr.io/zaproxy/zaproxy:stable`, `node:24-alpine`, `golang:1.27-alpine`, `alpine:3.22`.
 - `commix` fixado no commit `e2530c4385fac2a4ca89abea7859a89a58789053`; templates `nuclei` na tag `v10.5.5`.
 - Frontend: `quill` fixado em `2.0.2`; `npm ci` usa o lockfile.
@@ -83,7 +83,7 @@ Sem key, a API recusa (`API key incorrect or not supplied`).
 
 ## Scripts e CI
 
-- `start.sh` não usa `source .env`: aceita só `KEY=valor`, ignora vazias/comentários, remove aspas externas e rejeita linhas inválidas; valida `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`.
+- `start.sh` não usa `source .env`: aceita só `KEY=valor`, ignora vazias/comentários, remove aspas externas e rejeita linhas inválidas; valida `DASHBOARD_PASSWORD` e `ZAP_API_KEY`, e resolve `TARGET` por argumento posicional ou `targets/targets.json` (dashboard); sem alvo ativo, aborta com aviso.
 - `.github/workflows/ci.yml` (push/PR em `main`/`develop`): build do frontend, `go test ./...`, `go vet ./...` e `shellcheck start.sh scripts/*.sh`.
 - `.github/workflows/release.yml`: tags `v*.*.*` atualizam `CHANGELOG.md` na `main` e criam a GitHub Release.
 

@@ -358,6 +358,16 @@
   .empty { color:var(--muted); padding:22px; text-align:center; border:1px dashed var(--line); border-radius:12px; }
   #filesView { flex:1; min-height:0; overflow:auto; max-height:none; }
   .panel { flex:1; min-height:0; overflow:auto; }
+  .target-box { width:min(620px,94vw); }
+  .target-body { padding:14px; display:flex; flex-direction:column; gap:10px; overflow:auto; background:var(--panel); }
+  .target-add { display:flex; gap:8px; }
+  .target-add input { flex:1; min-width:0; }
+  .target-add .primary { border-color:var(--accent); background:var(--accent); color:#fff; }
+  .target-list { display:flex; flex-direction:column; gap:6px; }
+  .target-item { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--panel2); }
+  .target-item.active { border-color:var(--accent); background:var(--accent-soft); }
+  .target-item span:first-child { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:12px ui-monospace,monospace; }
+  .target-item button { padding:4px 9px; font-size:12px; }
   .modal { position:fixed; inset:0; z-index:50; background:var(--backdrop); display:flex; align-items:center; justify-content:center; padding:24px; }
   .modal[hidden] { display:none; }
   .modal-box { width:80vw; height:80vh; background:var(--panel); border:1px solid var(--line); border-radius:16px; display:flex; flex-direction:column; overflow:hidden; }
