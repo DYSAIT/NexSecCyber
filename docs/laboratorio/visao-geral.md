@@ -56,7 +56,7 @@ NexSecCyber é um laboratório Docker para pentest web autorizado: ferramentas o
 - [Uso](uso.md) — requisitos, `.env`, comandos e troubleshooting.
 - [Serviços](servicos.md) — containers, ferramentas e rede.
 - [Ferramentas](ferramentas.md) — SAST, secrets, SBOM, API/OAST.
-- [Obscura Browser](obscura.md) — screenshots, scraping, CDP e MCP no host.
+- [Obscura Browser](obscura.md) — screenshots, scraping, CDP e MCP na imagem `tools`.
 - [Segurança e hardening](seguranca.md) — controles, ZAP, supply chain e CI.
 - [Checklist PHP legado](checklist-php-legado.md) — roteiro de teste autorizado.
 - [Dashboard](../dashboard/dashboard.md) — visão geral, frontend, API e design system.

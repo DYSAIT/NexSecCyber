@@ -100,6 +100,6 @@ Dicas:
 - Relatório parcial: `workers/<alvo>/reports/novas-ferramentas-<data>.md`.
 - Achados confirmados: `workers/<alvo>/findings.json`; o dashboard sincroniza `workers/` automaticamente.
 
-## Navegador headless no host
+## Navegador headless
 
-O [Obscura Browser](obscura.md) fica disponível no host (fora da imagem `tools`) para renderização, screenshots, scraping, CDP e MCP.
+O [Obscura Browser](obscura.md) fica disponível na imagem `tools` (`obscura`/`obscura-worker`) para renderização, screenshots, scraping, CDP e MCP.

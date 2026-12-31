@@ -33,6 +33,22 @@ RUN python3 -m venv /opt/semgrep \
 COPY --from=go-tools /out/interactsh-client /usr/local/bin/interactsh-client
 COPY --from=go-tools /out/gau /usr/local/bin/gau
 
+# Obscura Browser (browser headless para agentes/scraping) — build stealth fixado por versão e SHA-256.
+ARG TARGETARCH
+ARG OBSCURA_VERSION=0.3.0
+RUN set -eux; \
+    case "${TARGETARCH:-amd64}" in \
+      amd64) asset="obscura-x86_64-linux-stealth.tar.gz"; sha256="193a552e1a50cdc440bd126d6c1aaa71126b11cb4395bd3b579daa81b320f2a0" ;; \
+      arm64) asset="obscura-aarch64-linux-stealth.tar.gz"; sha256="7822fc44dbc4767d84eafbf1055cafa6f5d69c5a218177c978581211339ad122" ;; \
+      *) echo "Arquitetura não suportada pelo Obscura: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac; \
+    curl -fsSLo /tmp/obscura.tar.gz "https://github.com/h4ckf0r0day/obscura/releases/download/v${OBSCURA_VERSION}/${asset}"; \
+    echo "${sha256}  /tmp/obscura.tar.gz" | sha256sum -c -; \
+    tar -xzf /tmp/obscura.tar.gz -C /usr/local/bin obscura obscura-worker; \
+    chmod +x /usr/local/bin/obscura /usr/local/bin/obscura-worker; \
+    rm /tmp/obscura.tar.gz; \
+    obscura --version
+
 # commix do apt (Kali) está quebrado (ImportError entry_point); usar upstream.
 RUN git init /opt/commix \
     && git -C /opt/commix fetch --depth 1 https://github.com/commixproject/commix.git e2530c4385fac2a4ca89abea7859a89a58789053 \

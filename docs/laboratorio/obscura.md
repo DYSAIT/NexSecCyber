@@ -1,8 +1,8 @@
 # Obscura Browser
 
-Navegador headless em CLI para renderização de páginas, scraping, captura de screenshots, automação via CDP e servidor MCP. Disponível no **host** em `~/.local/bin/obscura` (versão 0.3.0); não faz parte da imagem `tools` nem do `docker-compose`.
+Navegador headless em CLI para renderização de páginas, scraping, captura de screenshots, automação via CDP e servidor MCP. Incluído na imagem `tools` (versão 0.3.0, build **stealth** com TLS impersonation) em `/usr/local/bin/obscura`; também pode ser instalado no host em `~/.local/bin/obscura`. Não sobe como serviço separado do `docker-compose`.
 
-> **Acesso à rede local:** por padrão o Obscura bloqueia `localhost`, faixas RFC1918 e link-local (proteção SSRF). Para acessar o laboratório local (`127.0.0.1`, `host.docker.internal`, rede privada), use `--allow-private-network` ou `OBSCURA_ALLOW_PRIVATE_NETWORK=1`. Use apenas em alvos autorizados.
+> **Acesso à rede local:** por padrão o Obscura bloqueia `localhost`, faixas RFC1918 e link-local (proteção SSRF). Para acessar o laboratório local (`127.0.0.1`, `host.docker.internal`, `dashboard:8787`, `zap:8080`, rede privada), use `--allow-private-network` ou `OBSCURA_ALLOW_PRIVATE_NETWORK=1`. Use apenas em alvos autorizados.
 
 ## Comandos
 
@@ -14,7 +14,7 @@ Navegador headless em CLI para renderização de páginas, scraping, captura de 
 | `obscura mcp` | servidor MCP (stdio por padrão; `--http` para HTTP) para agentes |
 | `obscura identity` | gerencia identidades nomeadas (proxy, User-Agent, timezone, geolocalização, perfil e cookies) |
 
-Ajuda de qualquer comando: `obscura <comando> --help`; versão: `obscura --version`.
+Ajuda de qualquer comando: `obscura <comando> --help`; versão: `obscura --version`. No shell do container `tools`, `obscura` já está no `PATH`; do host, use `docker compose run --rm tools obscura ...`.
 
 ## `fetch`
 
@@ -39,11 +39,11 @@ obscura fetch https://alvo.test/ --screenshot evidencia.png --wait 2
 obscura fetch https://alvo.test/ --selector "#login" --dump html
 obscura fetch https://alvo.test/ -e "document.title"
 
-# Página local do laboratório / docs
-obscura fetch http://127.0.0.1:8787/ --allow-private-network --screenshot dashboard.png --wait 1
+# Dashboard dentro da rede do compose (do host: http://127.0.0.1:8787/)
+obscura fetch http://dashboard:8787/ --allow-private-network --screenshot dashboard.png --wait 1
 
-# Tráfego via OWASP ZAP local
-obscura fetch http://<alvo>/ --proxy http://127.0.0.1:8080 --allow-private-network --dump text
+# Tráfego via OWASP ZAP do compose (do host: http://127.0.0.1:8080)
+obscura fetch http://<alvo>/ --proxy http://zap:8080 --allow-private-network --dump text
 ```
 
 Flags principais:
@@ -82,7 +82,7 @@ Renderiza várias URLs em paralelo e retorna JSON (formato padrão `json`):
 obscura scrape https://a.alvo.test/ https://b.alvo.test/ \
   --concurrency 4 --timeout 60
 
-obscura scrape http://127.0.0.1:8787/ --allow-private-network \
+obscura scrape http://dashboard:8787/ --allow-private-network \
   -e "document.title" --quiet
 ```
 
