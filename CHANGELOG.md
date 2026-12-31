@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.9.0] - 2026-12-31
+- feat(dashboard): usa numeração global sequencial e busca exata por número (c3ddc88)
+- docs: atualiza CHANGELOG v0.8.0 (6867188)
+
 ## [v0.8.0] - 2026-12-31
 - feat(targets): gerencia Target Workers no dashboard e aplica alvo ativo global no tools (7b7af43)
 - docs: atualiza CHANGELOG v0.7.0 (4759fd1)
