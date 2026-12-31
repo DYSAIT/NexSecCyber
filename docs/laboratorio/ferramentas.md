@@ -1,4 +1,4 @@
-# Ferramentas extras (SAST, secrets, dependências, API/OAST)
+# Ferramentas (SAST, secrets, dependências, API/OAST)
 
 Ferramentas incluídas na imagem `tools` (Kali rolling). Todas rodam dentro do container; salve saídas em `workers/<alvo>/evidence/<ferramenta>/`.
 
@@ -99,3 +99,7 @@ Dicas:
 - Evidências: `workers/<alvo>/evidence/<ferramenta>/` (ver [`evidencias.md`](../dashboard/evidencias.md)).
 - Relatório parcial: `workers/<alvo>/reports/novas-ferramentas-<data>.md`.
 - Achados confirmados: `workers/<alvo>/findings.json`; o dashboard sincroniza `workers/` automaticamente.
+
+## Navegador headless no host
+
+O [Obscura Browser](obscura.md) fica disponível no host (fora da imagem `tools`) para renderização, screenshots, scraping, CDP e MCP.

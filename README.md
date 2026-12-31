@@ -59,7 +59,7 @@ Variáveis do `.env`:
 | `DASHBOARD_PORT` | não | `8787` | Porta local do dashboard |
 | `DASHBOARD_ALLOWED_HOSTS` | não | — | Hosts extras aceitos no header `Host` (vírgula) |
 
-Detalhes de autenticação, ZAP, pinning e CI: [docs/operacao/seguranca.md](docs/operacao/seguranca.md).
+Detalhes de autenticação, ZAP, pinning e CI: [docs/laboratorio/seguranca.md](docs/laboratorio/seguranca.md).
 
 ## Serviços e comandos
 
@@ -141,12 +141,14 @@ Documentação online (MkDocs + GitHub Pages): <https://dysait.github.io/NexSecC
 
 Preview local: `pip install -r requirements-docs.txt && mkdocs serve`. O site é publicado pelo workflow `.github/workflows/pages.yml` a cada push em `main`; para adicionar uma página, crie o `.md` em `docs/` e registre no `nav` de `mkdocs.yml`.
 
-- [Uso](docs/guia/uso.md) — comandos do dia a dia e ZAP
-- [Serviços](docs/guia/servicos.md) — serviços e ferramentas
-- [Segurança e hardening](docs/operacao/seguranca.md) — variáveis, login, ZAP, pinning, CI e avaliações
-- [Ferramentas extras](docs/guia/ferramentas-extras.md) — SAST, secrets, dependências, API/OAST
+- [Uso](docs/laboratorio/uso.md) — comandos do dia a dia e ZAP
+- [Serviços](docs/laboratorio/servicos.md) — serviços e ferramentas
+- [Segurança e hardening](docs/laboratorio/seguranca.md) — variáveis, login, ZAP, pinning, CI e avaliações
+- [Ferramentas](docs/laboratorio/ferramentas.md) — SAST, secrets, dependências, API/OAST
+- [Obscura Browser](docs/laboratorio/obscura.md) — navegador headless: screenshots, scraping, CDP e MCP
 - [Dashboard](docs/dashboard/dashboard.md) — UI, API, sync, hardening e troubleshooting
 - [Evidências](docs/dashboard/evidencias.md) — padrão de pastas e arquivos
+- [Documentação do site](docs/desenvolvimento/DOCUMENTACAO.md) — estrutura, tema, layout e build
 - [Releases](docs/desenvolvimento/RELEASES.md) — semver e automação
 - [Aviso legal](docs/legal/aviso-legal.md) · [EN](docs/legal/legal-notice.en.md)
 - [Security policy](SECURITY.md)

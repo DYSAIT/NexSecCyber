@@ -1,6 +1,14 @@
-# Dashboard local (SQLite)
+# Dashboard
 
-Dashboard próprio e local: backend Go + SQLite lendo `workers/<projeto>/`, frontend React (Vite) embutido no binário, sem DB externo. Design system em [`docs/desenvolvimento/design-system.md`](https://github.com/DYSAIT/NexSecCyber/blob/main/docs/desenvolvimento/design-system.md).
+Dashboard local de vulnerabilidades e evidências: backend Go + SQLite lendo `workers/<projeto>/` e frontend React (Vite) embutido no binário, sem DB externo e sem CDN.
+
+## Tópicos do dashboard
+
+- [Frontend (React/Vite)](frontend.md) — componentes, estado, interações, persistência e build.
+- [Design system](design-system.md) — tokens, temas, layout, componentes e acessibilidade.
+- [API e sincronização](api.md) — endpoints, modelo de dados, sync e banco SQLite.
+- [Evidências](evidencias.md) — estrutura de pastas, `findings.json` e tags de acessibilidade.
+- [Workers](workers.md) — organização por alvo e log de autorização.
 
 ## Rodar
 
@@ -10,7 +18,7 @@ Em container (recomendado):
 docker compose up -d --build dashboard    # http://127.0.0.1:8787
 ```
 
-O container builda o React, embute `web/dist` no binário Go estático (`alpine`), monta `./workers` como leitura (`:ro`) e persiste o SQLite no volume `dashboard_data` (`/data/workers.db`). Porta publicada só em `127.0.0.1`.
+O `dashboard/Dockerfile` é multi-stage: Node builda o React, Go embute `web/dist` em binário estático (`alpine`) e roda como usuário `app` (UID `10001`). O compose monta `./workers` como leitura (`:ro`), persiste o SQLite no volume `dashboard_data` (`/data/workers.db`) e publica a porta só em `127.0.0.1`.
 
 Local (sem container):
 
@@ -19,7 +27,7 @@ cd dashboard/web && npm ci && npm run build
 cd dashboard && DASHBOARD_PASSWORD=sua-senha-forte go run .   # http://127.0.0.1:8787
 ```
 
-`DASHBOARD_PASSWORD` é obrigatória; `DASHBOARD_USER` é opcional (padrão `admin`). Flags opcionais: `--host`, `--port`, `--workers`, `--db`.
+`DASHBOARD_PASSWORD` é obrigatória; `DASHBOARD_USER` é opcional (padrão `admin`). Flags: `--host` (padrão `127.0.0.1`), `--port` (`8787`), `--workers` (`workers`), `--db` (`dashboard/workers.db`).
 
 ## Verificação rápida
 
@@ -33,58 +41,23 @@ curl -s -b /tmp/nexsec.cookie http://127.0.0.1:8787/api/data | jq '{projects: (.
 
 Resposta esperada: container `Up`, HTTP `200` e contagens coerentes com `workers/`.
 
-## UI
-
-- **Sidebar:** logo, nome do projeto, navegação em **Vulnerabilidades** e **Evidências**, recolhível.
-- **Topo:** busca, seletor de worker, status/categoria, auto-sync e tema claro/escuro.
-- **Vulnerabilidades:** lista de achados + detalhe com status, histórico e anotações.
-- **Evidências:** grupos por categoria (`Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>`, `Relatórios`), visualização de Markdown, JSON, código, imagem/PDF e abertura em nova aba.
-- **Detalhe:** status (`open`, `closed`, `re-opened`, `risk-accepted`), histórico com anotações em editor WYSIWYG (Quill 2), salvar com Ctrl/Cmd+Enter ou S, editar/excluir anotações.
-- **Auto-refresh:** 3 s, re-renderiza apenas quando `/api/data` muda.
-
-## Sync automático
-
-`syncWorkers()` (`dashboard/store.go`) varre `workers/` e grava no SQLite:
-
-- `projects`: um por pasta em `workers/`.
-- `findings`: de `findings.json` (schema em `docs/findings.schema.json`) ou fallback de `RELATORIO.md` (`## Achados`), com severidade, CWE/CVSS, resolução e status. Achados removidos são arquivados e voltam com o mesmo ID/status se reaparecerem.
-- `files`: evidências (relpath, tipo, tamanho, mtime, sha256), vinculadas ao finding pelo campo `evidence`; symlinks ignorados e hash recalculado só quando tamanho/mtime mudam.
-- `finding_history`: histórico de mudanças de status e anotações.
-
-Ordem de leitura por projeto: `findings.json` com achados → `RELATORIO.md` (inclusive com JSON vazio) → JSON vazio. Use `id` estável no JSON para preservar status/notas ao editar o título; sem `id`, a chave deriva do título. Re-sync preserva status manual; status/anotação do JSON valem apenas na criação. JSON inválido é logado e ignorado sem afetar os demais projetos.
-
-Sync automático por goroutine a cada 2 s (UI a cada 3 s). `POST /api/sync` com `{}` força sync manual.
-
-## Padrão de evidências
-
-Regras completas em [`evidencias.md`](evidencias.md):
+## Arquitetura
 
 ```text
 workers/<projeto>/
-  findings.json  RELATORIO.md  CORRECOES.md
-  reports/<nome>.md
-  evidence/<ferramenta>/* | evidence/manual/*
+  ├─ findings.json | RELATORIO.md ──► syncWorkers() (store.go)
+  ├─ evidence/ reports/          ──► files (sha256, mtime, tool)
+  └─ SQLite (workers.db)         ──► GET /api/data ──► React App
 ```
 
-## Endpoints
-
-| Método | Rota | Descrição |
-|---|---|---|
-| `GET` | `/` | UI React |
-| `GET` | `/logo-light.png`, `/logo-dark.png` | Logos do sidebar |
-| `GET` | `/api/data` | Projetos, findings, files, history e statuses (faz sync) |
-| `POST` | `/api/findings/<id>/status` | `{"status":"closed","note":"..."}` |
-| `POST` | `/api/sync` | Força sincronização |
-| `POST` | `/api/history/<id>` | Edita anotação do histórico |
-| `DELETE` | `/api/history/<id>` | Exclui entrada do histórico |
-| `GET` | `/file?project=<p>&path=<relpath>` | Abre/baixa evidência com validação de path e headers seguros |
-
-Endpoints `/api/*` e `/file` exigem sessão (exceto login/logout/session). Detalhes de autenticação e hardening em [`seguranca.md`](../operacao/seguranca.md#dashboard).
+- `watchWorkers` (`main.go`) verifica `workers/` a cada 2 s; a UI consulta `/api/data` a cada 3 s.
+- O frontend controla login/sessão, filtros, detalhe, evidências, histórico e anotações; detalhes em [Frontend](frontend.md).
+- Autenticação, headers, validação de `Host`/`Origin`, `/file` seguro e volume restrito estão em [Segurança e hardening](../laboratorio/seguranca.md#dashboard).
 
 ## Testes e build
 
 ```bash
-cd dashboard && go test ./...
+cd dashboard && go test ./... && go vet ./...
 cd dashboard/web && npm ci && npm run build
 ```
 
