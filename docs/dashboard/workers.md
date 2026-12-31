@@ -15,6 +15,6 @@ Cada execução registra o aceite em `workers/<alvo>/.aceite-autorizacao.log`:
 2026-12-30T12:00:00Z | alvo=https://exemplo.test | operador=usuario | confirmacao=Yes
 ```
 
-A pasta `workers/` é ignorada pelo Git; guarde o documento de autorização (ver `docs/autorizacao-modelo.md`) junto às evidências.
+A pasta `workers/` é ignorada pelo Git; guarde o documento de autorização (ver `docs/legal/autorizacao-modelo.md`) junto às evidências.
 
 Ferramentas ficam dentro do container (instaladas pelo `Dockerfile`), não na raiz do projeto.

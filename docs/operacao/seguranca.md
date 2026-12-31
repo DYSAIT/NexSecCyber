@@ -109,7 +109,7 @@ Sem key, o ZAP recusa a requisição (`API key incorrect or not supplied`).
 
 ## Itens das avaliações externas
 
-As avaliações em [`docs/avaliacoes/`](avaliacoes/README.md) são registros históricos da versão inicial (dashboard Python). Itens técnicos já endereçados:
+As avaliações em [`docs/desenvolvimento/avaliacoes/`](https://github.com/DYSAIT/NexSecCyber/tree/main/docs/desenvolvimento/avaliacoes) são registros históricos da versão inicial (dashboard Python). Itens técnicos já endereçados:
 
 | Item | Status |
 |---|---|

@@ -59,7 +59,7 @@ Variáveis do `.env`:
 | `DASHBOARD_PORT` | não | `8787` | Porta local do dashboard |
 | `DASHBOARD_ALLOWED_HOSTS` | não | — | Hosts extras aceitos no header `Host` (vírgula) |
 
-Detalhes de autenticação, ZAP, pinning e CI: [docs/seguranca.md](docs/seguranca.md).
+Detalhes de autenticação, ZAP, pinning e CI: [docs/operacao/seguranca.md](docs/operacao/seguranca.md).
 
 ## Serviços e comandos
 
@@ -85,7 +85,7 @@ ZAP_PORT=8081 DASHBOARD_PORT=8788 ./start.sh
 - **Autenticação**: login com `DASHBOARD_USER`/`DASHBOARD_PASSWORD`, sessão em cookie `HttpOnly`/`SameSite=Strict`, logout e bloqueio após 5 falhas.
 - **Hardening local**: CSP, validação de `Host`/`Origin`, `Content-Type: application/json` em mutações, `/file` com HTML como texto puro e path validado.
 
-Stack, endpoints, sync e troubleshooting: [docs/dashboard.md](docs/dashboard.md).
+Stack, endpoints, sync e troubleshooting: [docs/dashboard/dashboard.md](docs/dashboard/dashboard.md).
 
 ## Fluxo de trabalho
 
@@ -105,7 +105,7 @@ Achados podem vir de `findings.json` (schema em `docs/findings.schema.json`) ou 
 ```text
 .
 ├── dashboard/          backend Go, frontend React/Vite, Dockerfile e testes
-├── docs/               uso, serviços, dashboard, evidências, releases e avaliações
+├── docs/               guia, dashboard, operação, legal e desenvolvimento
 ├── scripts/            changelog.sh usado pelo workflow de release
 ├── templates/projeto/  template inicial de relatório, correções e findings.json
 ├── workers/            evidências por alvo (gitignored)
@@ -133,7 +133,7 @@ O CI (`.github/workflows/ci.yml`) executa esses passos em push/PR para `main` e 
 
 Versionamento semântico `vMAJOR.MINOR.PATCH`. Use `/release` no OpenCode (ou crie a tag anotada em `main` manualmente). O push da tag `v*.*.*` atualiza o `CHANGELOG.md` na `main` e publica a GitHub Release (não altera `develop`).
 
-Detalhes em [docs/RELEASES.md](docs/RELEASES.md) e histórico em [CHANGELOG.md](CHANGELOG.md).
+Detalhes em [docs/desenvolvimento/RELEASES.md](docs/desenvolvimento/RELEASES.md) e histórico em [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentação
 
@@ -141,16 +141,16 @@ Documentação online (MkDocs + GitHub Pages): <https://dysait.github.io/NexSecC
 
 Preview local: `pip install -r requirements-docs.txt && mkdocs serve`. O site é publicado pelo workflow `.github/workflows/pages.yml` a cada push em `main`; para adicionar uma página, crie o `.md` em `docs/` e registre no `nav` de `mkdocs.yml`.
 
-- [Uso](docs/uso.md) — comandos do dia a dia e ZAP
-- [Serviços](docs/servicos.md) — serviços e ferramentas
-- [Segurança e hardening](docs/seguranca.md) — variáveis, login, ZAP, pinning, CI e avaliações
-- [Ferramentas extras](docs/ferramentas-extras.md) — SAST, secrets, dependências, API/OAST
-- [Dashboard](docs/dashboard.md) — UI, API, sync, hardening e troubleshooting
-- [Evidências](docs/evidencias.md) — padrão de pastas e arquivos
-- [Releases](docs/RELEASES.md) — semver e automação
-- [Aviso legal](docs/aviso-legal.md) · [EN](docs/legal-notice.en.md)
+- [Uso](docs/guia/uso.md) — comandos do dia a dia e ZAP
+- [Serviços](docs/guia/servicos.md) — serviços e ferramentas
+- [Segurança e hardening](docs/operacao/seguranca.md) — variáveis, login, ZAP, pinning, CI e avaliações
+- [Ferramentas extras](docs/guia/ferramentas-extras.md) — SAST, secrets, dependências, API/OAST
+- [Dashboard](docs/dashboard/dashboard.md) — UI, API, sync, hardening e troubleshooting
+- [Evidências](docs/dashboard/evidencias.md) — padrão de pastas e arquivos
+- [Releases](docs/desenvolvimento/RELEASES.md) — semver e automação
+- [Aviso legal](docs/legal/aviso-legal.md) · [EN](docs/legal/legal-notice.en.md)
 - [Security policy](SECURITY.md)
-- [Avaliações externas](docs/avaliacoes/README.md)
+- [Avaliações externas](docs/desenvolvimento/avaliacoes/README.md)
 
 ## Licença e aviso legal
 

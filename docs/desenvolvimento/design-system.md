@@ -69,7 +69,7 @@ Elevação: sombras suaves (`--shadow`, `rgba(15,23,42,.04)` em cards/topbar); a
   - Extensões fora do mapa (`.txt`, `.log`, `.out`, `.err`, `.rc`, `.hdr`, etc.) continuam como texto puro em `<pre>`.
 - **Tabs**: `#tabs.seg` com botões de ícone + descrição (escudo = `Vulnerabilidades`, pasta = `Evidências`); contêiner com padding/borda própria, botões arredondados com borda transparente e ativo com borda `--accent` (sem `box-shadow` inset cortado); na aba Evidências aparece o filtro `Todas as categorias`.
 - **Badges**: severidade (`b-critical` etc.) e status (`b-open` âmbar, `b-re-opened` laranja, `b-closed` verde, `b-risk-accepted` roxo).
-- **Accessibility tags** (`.access-tags .badge`, `.t-*`): chips suaves com dot `currentColor`, label sem uppercase, exibidos apenas no detalhe do achado; mapeamento canônico de `[web-*]`, `[scanner-*]`, `[fonte-*]`, `[so-fonte]`, `[git-history]` e `[infra]` conforme `docs/evidencias.md`.
+- **Accessibility tags** (`.access-tags .badge`, `.t-*`): chips suaves com dot `currentColor`, label sem uppercase, exibidos apenas no detalhe do achado; mapeamento canônico de `[web-*]`, `[scanner-*]`, `[fonte-*]`, `[so-fonte]`, `[git-history]` e `[infra]` conforme `docs/dashboard/evidencias.md`.
 - **Pill live**: dot verde + `auto-sync HH:MM:SS`.
 
 ## Interações
@@ -91,4 +91,4 @@ Elevação: sombras suaves (`--shadow`, `rgba(15,23,42,.04)` em cards/topbar); a
 
 - UI: `dashboard/web/src/App.jsx`, `dashboard/web/src/utils.js`, `dashboard/web/src/styles.css`
 - API/estado: `dashboard/main.go`, `dashboard/store.go` (Go + SQLite)
-- Uso: `docs/dashboard.md`
+- Uso: `docs/dashboard/dashboard.md`

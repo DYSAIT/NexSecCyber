@@ -1,6 +1,6 @@
 # Dashboard local (SQLite)
 
-Dashboard próprio, simples e local, backend Go + SQLite lendo `workers/<projeto>/` (sem DB externo) e frontend React (Vite) embutido no binário. UI full screen; design system em `docs/design-system.md`.
+Dashboard próprio, simples e local, backend Go + SQLite lendo `workers/<projeto>/` (sem DB externo) e frontend React (Vite) embutido no binário. UI full screen; design system em [`docs/desenvolvimento/design-system.md`](https://github.com/DYSAIT/NexSecCyber/blob/main/docs/desenvolvimento/design-system.md).
 
 ## Rodar
 
@@ -78,7 +78,7 @@ Sync automático: goroutine `watchWorkers` em `dashboard/main.go` varre `workers
 
 ## Padrão de evidências
 
-Estrutura e regras em `docs/evidencias.md` (template em `templates/projeto/`, copiado pelo `start.sh`):
+Estrutura e regras em `docs/dashboard/evidencias.md` (template em `templates/projeto/`, copiado pelo `start.sh`):
 
 ```
 workers/<projeto>/
@@ -120,7 +120,7 @@ Build do frontend (React/Vite): `cd dashboard/web && npm ci && npm run build`.
 - Bloqueio temporário de 5 min após 5 falhas por IP; endpoints `/api/*` e `/file` exigem sessão (401 sem cookie válido).
 - `POST /api/login` (`{"username":"admin","password":"..."}`), `POST /api/logout`, `GET /api/session` (`{"authenticated":bool}`).
 - UI: tela de login (Usuário pré-preenchido `admin` + Senha), botão **Sair** no topo. Sessões ficam em memória — reiniciar o container invalida e volta ao login.
-- Detalhes completos de segurança: [`seguranca.md`](seguranca.md#dashboard).
+- Detalhes completos de segurança: [`seguranca.md`](../operacao/seguranca.md#dashboard).
 
 ## Hardening
 

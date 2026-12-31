@@ -11,4 +11,4 @@ Ambiente Docker isolado com WSTG + ferramentas.
 
 A network é criada por projeto (`<projeto>_pentest`, padrão `nexseccyber_pentest`), evitando conflito com outros stacks. Os containers usam `host-gateway` para acessar alvos no host via `host.docker.internal`.
 
-Variáveis obrigatórias no `.env`: `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`. Detalhes de autenticação, API key, isolamento de volumes e pinning: [`seguranca.md`](seguranca.md).
+Variáveis obrigatórias no `.env`: `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`. Detalhes de autenticação, API key, isolamento de volumes e pinning: [`seguranca.md`](../operacao/seguranca.md).

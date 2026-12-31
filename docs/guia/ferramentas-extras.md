@@ -93,6 +93,6 @@ Dicas:
 
 ## Registro no worker
 
-- Evidências: `workers/<alvo>/evidence/<ferramenta>/` (ver `docs/evidencias.md`).
+- Evidências: `workers/<alvo>/evidence/<ferramenta>/` (ver `docs/dashboard/evidencias.md`).
 - Relatório parcial: `workers/<alvo>/reports/novas-ferramentas-<data>.md`.
 - Achados confirmados: `workers/<alvo>/findings.json`; o dashboard sincroniza automaticamente `workers/`.
