@@ -170,6 +170,38 @@ obscura identity remove lab
 - Por padrão os dados ficam em `~/.config/obscura/identities/<nome>/storage`; não commite cookies ou storage de sessão.
 - `--identity` é global e funciona em `fetch`, `scrape`, `serve` e `mcp`; flags explícitas sobrescrevem os valores da identidade.
 
+## Combinação com outras ferramentas
+
+- **ZAP como proxy:** `obscura fetch "$TARGET" --proxy http://zap:8080 --allow-private-network` dentro de `tools`. O ZAP faz MITM de HTTPS; para evitar `CERTIFICATE_VERIFY_FAILED`, exporte o certificado raiz do ZAP e aponte `SSL_CERT_FILE`:
+
+  ```bash
+  # No host: baixe o certificado raiz do ZAP para a pasta de evidências
+  KEY=$(grep '^ZAP_API_KEY=' .env | cut -d= -f2-)
+  OUT=workers/<alvo>/evidence/obscura
+  mkdir -p "$OUT"
+  curl -fsS "http://127.0.0.1:8080/OTHER/core/other/rootcert/?apikey=$KEY" -o "$OUT/zap-ca.pem"
+
+  # No container tools
+  SSL_CERT_FILE=/work/$OUT/zap-ca.pem obscura fetch "$TARGET" \
+    --proxy http://zap:8080 --allow-private-network --screenshot "$OUT/evidencia.png"
+  ```
+
+  Valide o tráfego pelo histórico do ZAP (`/JSON/core/view/urls/`, `/JSON/core/view/messages/`).
+
+- **httpx/ffuf/nuclei:** descubra URLs com `--dump links`/`--dump assets` e alimente os scanners:
+
+  ```bash
+  obscura fetch "$TARGET" --dump links | cut -f1 | sort -u > urls.txt
+  httpx-toolkit -silent -status-code -title < urls.txt
+  ```
+
+- **Playwright/Puppeteer:** `obscura serve --port 9222` e conecte via CDP para fluxos autenticados, cliques e capturas.
+- **Agentes de IA:** `obscura mcp --slim` (stdio) ou `--http` em loopback; combine com `llms.txt`/`llms-full.txt` para documentação.
+- **Análise de JS/segredos:** baixe bundles com `--dump assets`/`--dump original` e rode `semgrep`/`gitleaks`/`trivy` nos arquivos.
+- **Dashboard:** salve saídas em `workers/<alvo>/evidence/obscura/`; o dashboard indexa automaticamente.
+
+Limite: challenge interativo de Cloudflare/WAF (ex.: Turnstile) não é contornado pelo Obscura — a combinação serve para descoberta, tráfego assistido e evidência; conteúdo real exige acesso/sessão autorizada.
+
 ## Boas práticas no laboratório
 
 - Use somente em aplicações próprias ou com autorização expressa; registre evidências em `workers/<alvo>/evidence/obscura/` quando fizer parte do teste.
