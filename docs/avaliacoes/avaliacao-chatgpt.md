@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # **Relatório técnico — NexSecCyber**
 
 **Repositório:** [DYSAIT/NexSecCyber](https://github.com/DYSAIT/NexSecCyber?utm_source=chatgpt.com)\

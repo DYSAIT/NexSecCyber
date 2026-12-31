@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Relatório de Avaliação: DYSAIT/NexSecCyber
 
 ## Visão Geral

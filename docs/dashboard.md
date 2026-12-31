@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Dashboard local (SQLite)
 
 Dashboard próprio, simples e local, backend Go + SQLite lendo `workers/<projeto>/` (sem DB externo) e frontend React (Vite) embutido no binário. UI full screen; design system em `docs/design-system.md`.

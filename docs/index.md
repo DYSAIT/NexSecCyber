@@ -1,7 +1,3 @@
----
-layout: default
----
-
 <p align="center"><img src="assets/logo.png" alt="NexSecCyber" width="140"></p>
 
 # NexSecCyber

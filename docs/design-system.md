@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Design System — Pentest Dashboard
 
 Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), CSS vanilla sem dependências, em `dashboard/index.html`. O dashboard é um ambiente calmo de análise; o peso/hostilidade fica nas ferramentas de pentest. Tema **dark é opcional**, ativado pelo botão de tema na topbar (ícone lua/sol, ao lado de `Sair`), persistido em `localStorage` (`theme`) e aplicado em `:root[data-theme="dark"]`. Adaptação do layout modular W. ao fluxo `workers/` (vulnerabilidades/evidências).

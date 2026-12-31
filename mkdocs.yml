@@ -1,0 +1,54 @@
+site_name: NexSecCyber
+site_description: Laboratório Docker de pentest web com WSTG, OWASP ZAP, ferramentas ofensivas e dashboard local de vulnerabilidades e evidências.
+site_url: https://dysait.github.io/NexSecCyber/
+repo_url: https://github.com/DYSAIT/NexSecCyber
+repo_name: DYSAIT/NexSecCyber
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: readthedocs
+  navigation_depth: 3
+  collapse_navigation: false
+  sticky_navigation: true
+  include_homepage_in_sidebar: true
+
+nav:
+  - Início: index.md
+  - Começar:
+      - Uso: uso.md
+      - Serviços: servicos.md
+      - Segurança: seguranca.md
+      - Ferramentas extras: ferramentas-extras.md
+  - Dashboard e evidências:
+      - Dashboard: dashboard.md
+      - Design system: design-system.md
+      - Evidências: evidencias.md
+      - Workers: workers.md
+  - Operação:
+      - Releases: RELEASES.md
+      - Checklist PHP legado: checklist-php-legado.md
+      - Autorização: autorizacao-modelo.md
+      - Authorization (EN): authorization-template.en.md
+  - Avaliações:
+      - Visão geral: avaliacoes/README.md
+      - Claude: avaliacoes/avaliacao-claude.md
+      - ChatGPT: avaliacoes/avaliacao-chatgpt.md
+      - Gemini: avaliacoes/avaliacao-gemini.md
+      - Grok: avaliacoes/avaliacao-grok.md
+      - DeepSeek: avaliacoes/avaliacao-deepseek.md
+  - Legal:
+      - Aviso legal: aviso-legal.md
+      - Legal notice (EN): legal-notice.en.md
+      - DISCLAIMER.md: https://github.com/DYSAIT/NexSecCyber/blob/main/DISCLAIMER.md
+      - DISCLAIMER.en.md: https://github.com/DYSAIT/NexSecCyber/blob/main/DISCLAIMER.en.md
+      - SECURITY.md: https://github.com/DYSAIT/NexSecCyber/blob/main/SECURITY.md
+
+markdown_extensions:
+  - tables
+  - fenced_code
+  - attr_list
+  - toc:
+      permalink: true

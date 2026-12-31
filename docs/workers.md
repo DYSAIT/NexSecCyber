@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Resultados
 
 Evidências ficam em `workers/<projeto>/`, um diretório por alvo (host/IP do `TARGET`):

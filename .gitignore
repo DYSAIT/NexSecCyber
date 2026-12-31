@@ -8,3 +8,5 @@ dashboard/web/dist/
 dashboard/dashboard
 
 !dashboard/web/dist/.gitkeep
+
+site/

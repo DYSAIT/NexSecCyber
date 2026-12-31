@@ -1,7 +1,3 @@
----
-layout: default
----
-
 # Serviços
 
 Ambiente Docker isolado com WSTG + ferramentas.

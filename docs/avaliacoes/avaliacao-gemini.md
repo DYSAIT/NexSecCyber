@@ -1,7 +1,3 @@
----
-layout: default
----
-
 ### Relatório de Avaliação — DYSAIT/NexSecCyber
 
 #### 1. Visão Geral e Propósito
