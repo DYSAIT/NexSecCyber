@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TargetsModal from './TargetsModal.jsx';
 import Login from './components/Login.jsx';
 import FileModal from './components/FileModal.jsx';
-import NoteModal from './components/NoteModal.jsx';
-import FileGroups from './components/FileGroups.jsx';
+import FileGroups, { fileGroupKeys } from './components/FileGroups.jsx';
 import Spark from './components/Spark.jsx';
 import FindingDescription from './components/FindingDescription.jsx';
 import {
   SEV, SEV_RANK, SEV_LABEL, SEV_COLOR, ST_COLOR,
-  fmtTime, toolLabel, toolOrder, fileTool, renderNote, readStored,
+  fmtTime, size, toolLabel, toolOrder, fileTool, renderNote, readStored,
 } from './utils.js';
+
+const NoteModal = lazy(() => import('./components/NoteModal.jsx'));
 
 export default function App() {
   const [authed, setAuthed] = useState(null);
@@ -170,6 +171,14 @@ export default function App() {
   useEffect(() => {
     if (data && project && !data.projects.some((p) => p.name === project)) setProject('');
   }, [data, project]);
+
+  const findingNumbers = useMemo(() => {
+    const map = {};
+    (data?.findings || []).forEach((f) => {
+      map[f.id] = f.number;
+    });
+    return map;
+  }, [data]);
 
   const inScope = useMemo(() => {
     if (!data) return { findings: [], files: [] };
@@ -482,7 +491,7 @@ export default function App() {
               <div className="card">
                 <h3>
                   <span>
-                    Vulnerabilidades <small>{countLabel}</small>
+                    {tab === 'files' ? 'Evidências' : 'Vulnerabilidades'} <small>{countLabel}</small>
                   </span>
                   <span className="seg">
                     <button
@@ -516,8 +525,10 @@ export default function App() {
                   <div className="list">
                     {currentFindings.length ? (
                       currentFindings.map((f) => (
-                        <article
+                        <button
                           key={f.id}
+                          type="button"
+                          aria-pressed={selectedFinding?.id === f.id}
                           className={`finding sev-${f.severity} ${selectedFinding?.id === f.id ? 'selected' : ''}`}
                           onClick={() => setSelected(f.id)}
                         >
@@ -534,7 +545,7 @@ export default function App() {
                             {f.cvss != null ? <span>CVSS {f.cvss}</span> : null}
                             <span>{f.evidence_count} evidência(s)</span>
                           </div>
-                        </article>
+                        </button>
                       ))
                     ) : (
                       <div className="empty">Nenhuma vulnerabilidade com esses filtros.</div>
@@ -592,6 +603,7 @@ export default function App() {
                                 openMap={openMap}
                                 setOpenMap={setOpenMap}
                                 onOpenFile={openFile}
+                                findingNumbers={findingNumbers}
                               />
                             ) : (
                               <span className="meta">Nenhum arquivo vinculado diretamente.</span>
@@ -622,8 +634,38 @@ export default function App() {
                     )}
                   </aside>
                 </div>
-                <div style={{ display: tab === 'files' ? '' : 'none' }} className="panel">
-                  <div className="files" style={{ maxHeight: '100%', overflow: 'auto' }}>
+                <div style={{ display: tab === 'files' ? '' : 'none' }} className="panel files-panel">
+                  <div className="files-toolbar">
+                    <span className="meta">
+                      {currentFiles.length} arquivo(s) · {size(currentFiles.reduce((sum, f) => sum + (f.size || 0), 0))}
+                      {category ? ` · ${toolLabel(category)}` : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenMap((prev) => {
+                          const next = new Map(prev);
+                          fileGroupKeys(currentFiles, 'files').forEach((k) => next.set(k, true));
+                          return next;
+                        })
+                      }
+                    >
+                      Expandir tudo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenMap((prev) => {
+                          const next = new Map(prev);
+                          fileGroupKeys(currentFiles, 'files').forEach((k) => next.set(k, false));
+                          return next;
+                        })
+                      }
+                    >
+                      Recolher tudo
+                    </button>
+                  </div>
+                  <div className="files">
                     <FileGroups
                       files={currentFiles}
                       openAll={openAllFiles}
@@ -631,6 +673,7 @@ export default function App() {
                       openMap={openMap}
                       setOpenMap={setOpenMap}
                       onOpenFile={openFile}
+                      findingNumbers={findingNumbers}
                     />
                   </div>
                 </div>
@@ -646,14 +689,16 @@ export default function App() {
                 <div className="muted">vulnerabilidades abertas</div>
                 <div className="sev-strip">
                   {SEV.map((k) => (
-                    <div
+                    <button
                       key={k}
+                      type="button"
+                      aria-pressed={sevFilter === k}
                       className={`sev ${k} ${sevFilter === k ? 'active' : ''}`}
                       onClick={() => setSevFilter(sevFilter === k ? '' : k)}
                     >
                       <b>{sevCounts[k]}</b>
                       <small>{SEV_LABEL[k]}</small>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -767,16 +812,18 @@ export default function App() {
       ) : null}
       {fileModal ? <FileModal url={fileModal.url} title={fileModal.title} onClose={() => setFileModal(null)} /> : null}
       {noteModal ? (
-        <NoteModal
-          key={noteModal.history ? `h${noteModal.history.id}` : `f${noteModal.finding.id}`}
-          finding={noteModal.finding}
-          history={noteModal.history}
-          onClose={() => setNoteModal(null)}
-          onSaved={() => {
-            setNoteModal(null);
-            load(true);
-          }}
-        />
+        <Suspense fallback={<div className="modal"><div className="modal-box"><div className="empty">Carregando…</div></div></div>}>
+          <NoteModal
+            key={noteModal.history ? `h${noteModal.history.id}` : `f${noteModal.finding.id}`}
+            finding={noteModal.finding}
+            history={noteModal.history}
+            onClose={() => setNoteModal(null)}
+            onSaved={() => {
+              setNoteModal(null);
+              load(true);
+            }}
+          />
+        </Suspense>
       ) : null}
     </>
   );

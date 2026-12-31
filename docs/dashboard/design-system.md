@@ -32,7 +32,7 @@ Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), im
   - O `input` interno de `.search` zera `appearance`, `border`, `border-radius`, `box-shadow`, `margin` e `padding` e ocupa `height:100%`; só o container `.search` tem borda/fundo arredondados — evita borda interna cortando o início do texto digitado.
 - **Conteúdo** (`.overview-layout`): coluna principal flexível + lateral de `260px` com Resumo, Arquivos, Severidade, Progresso e Atividade.
   - Aba **Vulnerabilidades**: lista (`0.8fr`) + detalhe (`1.2fr`), com scroll interno.
-  - Aba **Evidências**: grupos `<details>` por categoria dentro de `.panel` (`flex:1; min-height:0; overflow:auto`), garantindo scroll interno quando a lista excede a altura do card.
+  - Aba **Evidências**: `.panel.files-panel` (`display:flex; flex-direction:column; overflow:hidden`) contém a toolbar fixa e `.files` (`flex:1; min-height:0; overflow:auto`); apenas `.files` rola, evitando scroll duplo. Dentro, seções por worker e grupos `<details>` por categoria.
 - **Responsividade:** `≤1100px` lateral desce e vira grid; `≤1050px` lista/detalhe empilham; `≤1000px` topbar quebra em linhas; `≤820px` rail oculta e página rola; `≤700px` lateral vira uma coluna; `≤640px` strip de severidade em 2 colunas.
 
 ## Componentes
@@ -69,7 +69,7 @@ Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), im
 
 - Botão de tema (lua/sol) alterna claro/dark e salva em `localStorage` (`theme`); logos trocam junto.
 - Modais usam `role="dialog"`, `aria-modal` e `aria-label`; fecham com `Esc` e botões.
-- Controles têm `aria-label`/`title`; grupo de atividade usa `aria-expanded`.
+- Controles têm `aria-label`/`title`; grupo de atividade usa `aria-expanded`; itens de achado e chips de severidade são `<button>` com `aria-pressed`.
 - Contraste preservado nos dois temas; `--muted` é discreto por design e não deve ser reduzido.
 - Sem dependências visuais externas; interface funciona offline com assets embutidos.
 

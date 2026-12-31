@@ -21,6 +21,7 @@ workers/<projeto>/
 - Evidência manual em `evidence/manual/`, com nome `snake_case` descritivo (`login_conta1.hdr`, `cookies_conta1.txt`).
 - `findings.json` referencia evidências por relpath a partir da raiz do projeto (ex.: `evidence/nuclei/nuclei.jsonl`), nunca caminho absoluto.
 - O dashboard indexa `workers/` automaticamente e categoriza pelo caminho (`evidence/<ferramenta>/` → ferramenta, `evidence/manual/` → manual, `reports/` → relatórios, raiz → documentos do projeto).
+- Na aba **Evidências**, os arquivos são agrupados primeiro por worker (cabeçalho com contagem e tamanho total) e depois por ferramenta, ordenados por tipo (`kind`) e caminho; a barra superior resume o total e permite **Expandir tudo** / **Recolher tudo**. Arquivos vinculados a achados exibem `↳ #<número>` do achado. Cada linha traz um ícone SVG de acordo com o tipo (`kind`) do arquivo (imagem, PDF/relatório, JSON/XML/HTML, banco, saída/log ou genérico).
 
 ## Acessibilidade dos achados (tags no dashboard)
 
