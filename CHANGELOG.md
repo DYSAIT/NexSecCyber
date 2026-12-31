@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.6.3] - 2026-12-31
+- docs: migrate GitHub Pages to MkDocs (ded7242)
+- docs: atualiza CHANGELOG v0.6.2 (97bedf3)
+
 ## [v0.6.2] - 2026-12-31
 - docs: add GitHub Pages documentation site (e5a92c3)
 - docs: atualiza CHANGELOG v0.6.1 (12abfda)
