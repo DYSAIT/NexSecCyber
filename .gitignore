@@ -2,7 +2,7 @@ workers/
 .env
 dashboard/*.db
 dashboard/*.db-journal
-dashboard/__pycache__/
+__pycache__/
 dashboard/web/node_modules/
 dashboard/web/dist/
 dashboard/dashboard

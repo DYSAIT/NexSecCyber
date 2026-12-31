@@ -357,6 +357,7 @@
   .files .sz { color:var(--muted); white-space:nowrap; }
   .empty { color:var(--muted); padding:22px; text-align:center; border:1px dashed var(--line); border-radius:12px; }
   #filesView { flex:1; min-height:0; overflow:auto; max-height:none; }
+  .panel { flex:1; min-height:0; overflow:auto; }
   .modal { position:fixed; inset:0; z-index:50; background:var(--backdrop); display:flex; align-items:center; justify-content:center; padding:24px; }
   .modal[hidden] { display:none; }
   .modal-box { width:80vw; height:80vh; background:var(--panel); border:1px solid var(--line); border-radius:16px; display:flex; flex-direction:column; overflow:hidden; }

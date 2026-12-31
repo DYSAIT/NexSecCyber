@@ -530,11 +530,13 @@ func syncWorkers(workersDir, dbPath string) (SyncStats, error) {
 		return stats, err
 	}
 	defer tx.Rollback()
+	seenProjects := map[string]bool{}
 	for _, entry := range entries {
 		if !entry.IsDir() || strings.HasPrefix(entry.Name(), ".") {
 			continue
 		}
 		projName := entry.Name()
+		seenProjects[projName] = true
 		projDir := filepath.Join(workersDir, projName)
 		parsed, source, err := loadFindings(projDir)
 		if err != nil {
@@ -683,6 +685,20 @@ func syncWorkers(workersDir, dbPath string) (SyncStats, error) {
 			if _, err := tx.Exec("DELETE FROM files WHERE id = ?", id); err != nil {
 				return stats, err
 			}
+		}
+	}
+	if len(seenProjects) == 0 {
+		if _, err := tx.Exec("DELETE FROM projects"); err != nil {
+			return stats, err
+		}
+	} else {
+		marks := strings.TrimRight(strings.Repeat("?,", len(seenProjects)), ",")
+		args := make([]interface{}, 0, len(seenProjects))
+		for name := range seenProjects {
+			args = append(args, name)
+		}
+		if _, err := tx.Exec("DELETE FROM projects WHERE name NOT IN ("+marks+")", args...); err != nil {
+			return stats, err
 		}
 	}
 	if err := tx.Commit(); err != nil {

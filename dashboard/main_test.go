@@ -207,6 +207,35 @@ func TestFindingsFallbackAndIsolation(t *testing.T) {
 	}
 }
 
+func TestSyncPrunesRemovedProject(t *testing.T) {
+	root := t.TempDir()
+	workers := filepath.Join(root, "workers")
+	proj := filepath.Join(workers, "sapien-local")
+	if err := os.MkdirAll(filepath.Join(proj, "evidence", "manual"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj, "findings.json"), []byte(`[{"title":"XSS","severity":"high"}]`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	db := filepath.Join(root, "workers.db")
+	if _, err := syncWorkers(workers, db); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(proj); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := syncWorkers(workers, db); err != nil {
+		t.Fatal(err)
+	}
+	data, err := loadData(db)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(data.Projects) != 0 || len(data.Findings) != 0 || len(data.Files) != 0 {
+		t.Fatalf("projeto removido permaneceu: %+v %+v %+v", data.Projects, data.Findings, data.Files)
+	}
+}
+
 func TestStableIDArchiveAndSymlink(t *testing.T) {
 	root := t.TempDir()
 	workers := filepath.Join(root, "workers")

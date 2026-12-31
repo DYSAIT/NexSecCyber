@@ -17,7 +17,7 @@ Ambiente Docker isolado com WSTG e ferramentas de pentest.
 - **Windows/AD:** `impacket-scripts` (`impacket-*`).
 - **Wordlists:** `seclists` em `/usr/share/seclists`.
 
-Comandos e exemplos em [ferramentas.md](ferramentas.md). Navegador headless no host (fora do container): [Obscura Browser](obscura.md).
+Comandos e exemplos em [ferramentas.md](ferramentas.md). Navegador headless na imagem `tools`: [Obscura Browser](obscura.md).
 
 ## Rede e segurança
 
