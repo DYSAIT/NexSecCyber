@@ -1,6 +1,10 @@
+---
+layout: default
+---
+
 # Avaliações externas
 
-Registro das avaliações externas recebidas sobre o NexSecCyber. São opiniões independentes e não substituem a documentação oficial nem o [`SECURITY.md`](../../SECURITY.md); itens técnicos relevantes devem ser acompanhados como issues ou registrados no changelog quando corrigidos.
+Registro das avaliações externas recebidas sobre o NexSecCyber. São opiniões independentes e não substituem a documentação oficial nem o [`SECURITY.md`](../https://github.com/DYSAIT/NexSecCyber/blob/main/SECURITY.md); itens técnicos relevantes devem ser acompanhados como issues ou registrados no changelog quando corrigidos.
 
 | Avaliação | Fonte | Data | Nota / parecer | Destaques |
 |---|---|---|---|---|

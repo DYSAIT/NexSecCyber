@@ -1,8 +1,12 @@
+---
+layout: default
+---
+
 # Aviso legal
 
 English: [legal-notice.en.md](legal-notice.en.md)
 
-O NexSecCyber é destinado a estudo, pesquisa defensiva e pentest **autorizado**. O texto completo de uso autorizado e limitação de responsabilidade está em [`DISCLAIMER.md`](../DISCLAIMER.md).
+O NexSecCyber é destinado a estudo, pesquisa defensiva e pentest **autorizado**. O texto completo de uso autorizado e limitação de responsabilidade está em [`DISCLAIMER.md`](https://github.com/DYSAIT/NexSecCyber/blob/main/DISCLAIMER.md).
 
 ## Checklist antes de rodar
 

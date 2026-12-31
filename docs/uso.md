@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Uso
 
 ## Requisitos e checagem
@@ -15,7 +19,7 @@ Requisitos obrigatórios: Docker Engine + Compose v2, Bash 4+, Git, portas `8080
 
 ## Variáveis de ambiente (`.env`)
 
-Modelo em [`.env.example`](../.env.example); explicação completa em [`seguranca.md`](seguranca.md#variáveis-de-ambiente).
+Modelo em [`.env.example`](https://github.com/DYSAIT/NexSecCyber/blob/main/.env.example); explicação completa em [`seguranca.md`](seguranca.md#variáveis-de-ambiente).
 
 ```bash
 cp .env.example .env

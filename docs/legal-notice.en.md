@@ -1,8 +1,12 @@
+---
+layout: default
+---
+
 # Legal notice
 
 Português: [aviso-legal.md](aviso-legal.md)
 
-NexSecCyber is intended for study, defensive research, and **authorized** pentesting. The full authorized-use and liability text is in [`DISCLAIMER.en.md`](../DISCLAIMER.en.md).
+NexSecCyber is intended for study, defensive research, and **authorized** pentesting. The full authorized-use and liability text is in [`DISCLAIMER.en.md`](https://github.com/DYSAIT/NexSecCyber/blob/main/DISCLAIMER.en.md).
 
 ## Pre-flight checklist
 

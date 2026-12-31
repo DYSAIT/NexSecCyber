@@ -1,10 +1,14 @@
+---
+layout: default
+---
+
 # Segurança e hardening
 
-Controles aplicados ao próprio laboratório (dashboard, ZAP, containers, scripts e CI). Para reportar vulnerabilidade no projeto, ver [`SECURITY.md`](../SECURITY.md).
+Controles aplicados ao próprio laboratório (dashboard, ZAP, containers, scripts e CI). Para reportar vulnerabilidade no projeto, ver [`SECURITY.md`](https://github.com/DYSAIT/NexSecCyber/blob/main/SECURITY.md).
 
 ## Variáveis de ambiente
 
-Arquivo `.env` na raiz (modelo em [`.env.example`](../.env.example), fora do Git). O `start.sh` lê apenas linhas `KEY=valor` (não executa comandos do arquivo).
+Arquivo `.env` na raiz (modelo em [`.env.example`](https://github.com/DYSAIT/NexSecCyber/blob/main/.env.example), fora do Git). O `start.sh` lê apenas linhas `KEY=valor` (não executa comandos do arquivo).
 
 | Variável | Obrigatória | Padrão | Descrição |
 |---|---|---|---|
