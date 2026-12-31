@@ -64,6 +64,8 @@ Preferências e filtros são persistidos em `localStorage`: `search`, `worker`, 
 - Findings são ordenados por severidade (`critical`, `high`, `medium`, `low`, `info`) e depois por `id` interno.
 - Sem seleção válida, o detalhe abre no crítico ou no primeiro finding da lista.
 - `syncWorkers` no backend é a fonte da verdade; o frontend não altera `workers/`, apenas consome a API.
+- Aba **Evidências** usa um único contêiner de scroll (`.files-panel` sem rolagem; `.files` com `overflow:auto`), com a toolbar sempre visível.
+- Aba **Evidências**: agrupada primeiro por worker (seção com total de arquivos e tamanho), depois por ferramenta (`toolLabel`); dentro do grupo, arquivos ordenados por tipo (`kind`) e depois naturalmente pelo caminho. Barra superior mostra total de arquivos/tamanho e botões **Expandir tudo** / **Recolher tudo** (`fileGroupKeys` + `openMap`). Evidências vinculadas a achados mostram `↳ #<número>`. Cada arquivo tem ícone SVG conforme o tipo (`kind`: imagem, PDF/relatório, JSON/XML/HTML, banco, saída/log, genérico), herdando a cor do tema e destacado no hover. O título do card alterna entre **Vulnerabilidades** e **Evidências** conforme a aba.
 
 ## Fluxos de UI
 
@@ -72,7 +74,7 @@ Preferências e filtros são persistidos em `localStorage`: `search`, `worker`, 
 3. **Nova anotação (`+` no Histórico):** abre `NoteModal` com Quill 2; salva HTML semântico sanitizado via `POST /api/findings/<id>/status` com `note_only: true`, preservando o status atual.
 4. **Editar/excluir anotação:** edição via `POST /api/history/<id>`; exclusão com `confirm` + `DELETE /api/history/<id>`.
 5. **Target Workers:** `TargetsModal` gerencia os alvos globais (`GET/POST /api/targets*`), com estado em `targetsData`, polling de 5 s e opção **Nenhum**; abrir/fechar pelo item **Target Workers** no rail.
-6. **Evidências:** `FileGroups` agrupa por `fileTool`: `Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>` e `Relatórios`; clique abre `FileModal`; Ctrl/Cmd/Shift/botão do meio abre em nova aba.
+6. **Evidências:** `FileGroups` agrupa por worker e, dentro dele, por `fileTool` (`Documentos do projeto`, `Evidências manuais`, `Ferramenta: <nome>`, `Relatórios`); ordena por tipo (`kind`) e caminho; clique abre `FileModal`; Ctrl/Cmd/Shift/botão do meio abre em nova aba.
 6. **Preview:** Markdown renderizado localmente; JSON/JSONL indentados; código com highlighting próprio; imagens e PDFs em viewer; demais extensões como texto; HTML é exibido como texto (escapado).
 7. **Atalhos:** `Esc` fecha `NoteModal`/`FileModal`; `Ctrl/Cmd+Enter` e `Ctrl/Cmd+S` salvam anotação; clique fora não fecha modais.
 
