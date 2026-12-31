@@ -247,26 +247,26 @@
     content:""; width:6px; height:6px; border-radius:50%;
     background:currentColor; opacity:.7; flex:none;
   }
-  .t-web-open { color:#27734a; border-color:#cfe5d8; background:#f1f9f4; }
-  .t-web-auth { color:#315aa8; border-color:#cbd9f0; background:#f2f6fc; }
-  .t-web-partial { color:#85651f; border-color:#ecdfbf; background:#fbf8ee; }
-  .t-web-hard { color:#9a5426; border-color:#eed6c2; background:#fcf4ee; }
-  .t-source { color:#6650a3; border-color:#ddd5ec; background:#f6f3fb; }
-  .t-git { color:#9a486f; border-color:#ecd3df; background:#fbf2f6; }
-  .t-scan-ok { color:#27734a; border-color:#cfe5d8; background:#f1f9f4; }
-  .t-scan-partial { color:#85651f; border-color:#ecdfbf; background:#fbf8ee; }
-  .t-scan-no { color:#a13c3c; border-color:#efcdcd; background:#fbf1f1; }
-  .t-infra { color:#56657a; border-color:#d4dce6; background:#f5f7fa; }
-  :root[data-theme="dark"] .t-web-open { color:#7fc89a; border-color:#2c4b3a; background:#16251d; }
-  :root[data-theme="dark"] .t-web-auth { color:#86b0e6; border-color:#2b405c; background:#141f2c; }
-  :root[data-theme="dark"] .t-web-partial { color:#d8bf78; border-color:#51482a; background:#211e14; }
-  :root[data-theme="dark"] .t-web-hard { color:#d79a72; border-color:#523b2b; background:#221912; }
-  :root[data-theme="dark"] .t-source { color:#ad9ade; border-color:#3e3654; background:#1d1927; }
-  :root[data-theme="dark"] .t-git { color:#d394b3; border-color:#4f3442; background:#24191f; }
-  :root[data-theme="dark"] .t-scan-ok { color:#7fc89a; border-color:#2c4b3a; background:#16251d; }
-  :root[data-theme="dark"] .t-scan-partial { color:#d8bf78; border-color:#51482a; background:#211e14; }
-  :root[data-theme="dark"] .t-scan-no { color:#dd8a8a; border-color:#563232; background:#261818; }
-  :root[data-theme="dark"] .t-infra { color:#9aa8ba; border-color:#394654; background:#19212a; }
+  .access-tags .t-web-open { color:#27734a; border-color:#cfe5d8; background:#f1f9f4; }
+  .access-tags .t-web-auth { color:#315aa8; border-color:#cbd9f0; background:#f2f6fc; }
+  .access-tags .t-web-partial { color:#85651f; border-color:#ecdfbf; background:#fbf8ee; }
+  .access-tags .t-web-hard { color:#9a5426; border-color:#eed6c2; background:#fcf4ee; }
+  .access-tags .t-source { color:#6650a3; border-color:#ddd5ec; background:#f6f3fb; }
+  .access-tags .t-git { color:#9a486f; border-color:#ecd3df; background:#fbf2f6; }
+  .access-tags .t-scan-ok { color:#27734a; border-color:#cfe5d8; background:#f1f9f4; }
+  .access-tags .t-scan-partial { color:#85651f; border-color:#ecdfbf; background:#fbf8ee; }
+  .access-tags .t-scan-no { color:#a13c3c; border-color:#efcdcd; background:#fbf1f1; }
+  .access-tags .t-infra { color:#56657a; border-color:#d4dce6; background:#f5f7fa; }
+  :root[data-theme="dark"] .access-tags .t-web-open { color:#7fc89a; border-color:#2c4b3a; background:#16251d; }
+  :root[data-theme="dark"] .access-tags .t-web-auth { color:#86b0e6; border-color:#2b405c; background:#141f2c; }
+  :root[data-theme="dark"] .access-tags .t-web-partial { color:#d8bf78; border-color:#51482a; background:#211e14; }
+  :root[data-theme="dark"] .access-tags .t-web-hard { color:#d79a72; border-color:#523b2b; background:#221912; }
+  :root[data-theme="dark"] .access-tags .t-source { color:#ad9ade; border-color:#3e3654; background:#1d1927; }
+  :root[data-theme="dark"] .access-tags .t-git { color:#d394b3; border-color:#4f3442; background:#24191f; }
+  :root[data-theme="dark"] .access-tags .t-scan-ok { color:#7fc89a; border-color:#2c4b3a; background:#16251d; }
+  :root[data-theme="dark"] .access-tags .t-scan-partial { color:#d8bf78; border-color:#51482a; background:#211e14; }
+  :root[data-theme="dark"] .access-tags .t-scan-no { color:#dd8a8a; border-color:#563232; background:#261818; }
+  :root[data-theme="dark"] .access-tags .t-infra { color:#9aa8ba; border-color:#394654; background:#19212a; }
   .acc-box {
     --acc:#475569; --acc-bg:#f8fafc; --acc-line:#cbd5e1; --acc-t:#334155;
     border:1px solid var(--acc-line); border-left:5px solid var(--acc);
