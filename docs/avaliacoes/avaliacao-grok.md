@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 **Relatório de Avaliação: NexSecCyber**  
 **Repositório:** [https://github.com/DYSAIT/NexSecCyber](https://github.com/DYSAIT/NexSecCyber)  
 **Data da análise:** 30 de dezembro de 2026  

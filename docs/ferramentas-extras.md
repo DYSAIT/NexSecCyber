@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Ferramentas extras (SAST, secrets, dependências, API/OAST)
 
 Ferramentas adicionadas à imagem `tools` (Kali rolling). Todas rodam de dentro do container; salve saídas em `workers/<alvo>/evidence/<ferramenta>/`.

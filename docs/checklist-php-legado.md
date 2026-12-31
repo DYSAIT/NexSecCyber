@@ -1,6 +1,10 @@
+---
+layout: default
+---
+
 # Checklist de Pentest — Aplicação PHP Legada
 
-Alvo de exemplo: aplicação própria/autorizada atrás de Cloudflare WAF. Use junto com [`../DISCLAIMER.md`](../DISCLAIMER.md) e [`autorizacao-modelo.md`](autorizacao-modelo.md).
+Alvo de exemplo: aplicação própria/autorizada atrás de Cloudflare WAF. Use junto com [`https://github.com/DYSAIT/NexSecCyber/blob/main/DISCLAIMER.md`](https://github.com/DYSAIT/NexSecCyber/blob/main/DISCLAIMER.md) e [`autorizacao-modelo.md`](autorizacao-modelo.md).
 
 ## 0. Antes de testar
 

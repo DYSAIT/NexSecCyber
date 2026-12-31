@@ -14,6 +14,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-lab-2496ED?logo=docker&logoColor=white)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://dysait.github.io/NexSecCyber/)
 
 </div>
 
@@ -135,6 +136,8 @@ Versionamento semântico `vMAJOR.MINOR.PATCH`. Use `/release` no OpenCode (ou cr
 Detalhes em [docs/RELEASES.md](docs/RELEASES.md) e histórico em [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentação
+
+Documentação online: <https://dysait.github.io/NexSecCyber/>
 
 - [Uso](docs/uso.md) — comandos do dia a dia e ZAP
 - [Serviços](docs/servicos.md) — serviços e ferramentas

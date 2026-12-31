@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 # Security Testing Authorization Template
 
 Português: [autorizacao-modelo.md](autorizacao-modelo.md)

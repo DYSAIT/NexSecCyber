@@ -1,3 +1,7 @@
+---
+layout: default
+---
+
 Não travou, estou na parte final: confirmar as falhas de segurança do dashboard antes de relatar.
 
 ## Relatório: DYSAIT/NexSecCyber
