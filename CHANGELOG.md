@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.6.5] - 2026-12-31
+- docs: simplify documentation content and improve readability (a8ada33)
+- docs: organize MkDocs folders and add LICENSE link (f17c073)
+- docs: atualiza CHANGELOG v0.6.4 (be35e25)
+
 ## [v0.6.4] - 2026-12-31
 - fix(docs): make MkDocs content full width (f3395f5)
 - docs: atualiza CHANGELOG v0.6.3 (bb06e53)
