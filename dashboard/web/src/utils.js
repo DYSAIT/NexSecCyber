@@ -1,8 +1,8 @@
 export const SEV = ['critical', 'high', 'medium', 'low', 'info'];
 export const SEV_RANK = Object.fromEntries(SEV.map((s, i) => [s, i]));
 export const SEV_LABEL = { critical: 'Crítico', high: 'Alto', medium: 'Médio', low: 'Baixo', info: 'Info' };
-export const SEV_COLOR = { critical: '#ff5c5c', high: '#ff9f43', medium: '#ffd93d', low: '#4da3ff', info: '#8b98a8' };
-export const ST_COLOR = { open: '#ffb454', 're-opened': '#ff9f43', closed: '#6fdd8b', 'risk-accepted': '#c39bff' };
+export const SEV_COLOR = { critical: 'var(--critical)', high: 'var(--high)', medium: 'var(--medium)', low: 'var(--low)', info: 'var(--info)' };
+export const ST_COLOR = { open: 'var(--open)', 're-opened': 'var(--high)', closed: 'var(--ok)', 'risk-accepted': 'var(--purple)' };
 
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
