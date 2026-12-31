@@ -15,7 +15,9 @@ git push origin main v0.3.3
 
 O push da tag `v*.*.*` dispara `.github/workflows/release.yml`, que atualiza `CHANGELOG.md` na `main` (via `scripts/changelog.sh`) e cria a GitHub Release usando o título e a descrição da própria tag. O workflow não altera `develop`, evitando divergência com commits locais.
 
-Sincronize `develop` com `main` quando for trabalhar nela (ou antes de abrir nova release):
+O comando `/release` gera o `CHANGELOG.md` localmente antes do push e sincroniza `develop` com `main`; no push manual use `git push origin main develop vX.Y.Z`. Assim o workflow encontra a versão já no CHANGELOG, não commita na `main` e as branches não divergem.
+
+Se a release for feita manualmente (sem `/release`), siga o mesmo fluxo local ou sincronize `develop` com `main` quando for trabalhar nela (ou antes de abrir nova release):
 
 ```bash
 git checkout develop

@@ -36,6 +36,13 @@ Prepare uma release do NexSecCyber no padrão Keep a Changelog + SemVer.
    - **Título:** `vX.Y.Z`;
    - **Notas:** bloco Keep a Changelog acima;
    - **Comando:** comando exato que será executado.
-6. Após confirmação, crie a tag anotada apontando para `main`:
-   `git tag -a vX.Y.Z main --cleanup=verbatim -m "vX.Y.Z" -m "<notas>"`
-7. Não execute `git push`. Informe o comando manual `git push origin main vX.Y.Z`.
+6. Após confirmação, execute em sequência:
+   - Garanta `main` atualizada com `develop`:
+     `git checkout main && git pull --ff-only origin main && git merge --no-edit develop`
+   - Crie a tag anotada em `main`:
+     `git tag -a vX.Y.Z main --cleanup=verbatim -m "vX.Y.Z" -m "<notas>"`
+   - Gere o `CHANGELOG.md` localmente (o workflow de release vê a versão já presente e não commita nada na `main`):
+     `bash scripts/changelog.sh vX.Y.Z && git add CHANGELOG.md && git commit -m "docs: atualiza CHANGELOG vX.Y.Z"`
+   - Sincronize `develop` localmente:
+     `git checkout develop && git merge --no-edit main`
+7. Não execute `git push`. Informe o comando manual `git push origin main develop vX.Y.Z` (um único push, para o workflow validar a `main` já com o CHANGELOG).
