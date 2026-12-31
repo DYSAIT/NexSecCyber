@@ -22,7 +22,7 @@ go version && opencode --version
 
 ## Variáveis de ambiente (`.env`)
 
-Modelo em [`.env.example`](https://github.com/DYSAIT/NexSecCyber/blob/main/.env.example); detalhes em [`seguranca.md`](../operacao/seguranca.md#variaveis-de-ambiente).
+Modelo em [`.env.example`](https://github.com/DYSAIT/NexSecCyber/blob/main/.env.example); detalhes em [`seguranca.md`](seguranca.md#variaveis-de-ambiente).
 
 ```bash
 cp .env.example .env

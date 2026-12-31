@@ -21,17 +21,21 @@ theme:
 
 nav:
   - Início: index.md
-  - Começar:
-      - Uso: guia/uso.md
-      - Serviços: guia/servicos.md
-      - Ferramentas extras: guia/ferramentas-extras.md
-  - Dashboard e evidências:
-      - Dashboard: dashboard/dashboard.md
+  - Laboratório:
+      - Visão geral: laboratorio/visao-geral.md
+      - Uso: laboratorio/uso.md
+      - Serviços: laboratorio/servicos.md
+      - Ferramentas: laboratorio/ferramentas.md
+      - Obscura Browser: laboratorio/obscura.md
+      - Segurança e hardening: laboratorio/seguranca.md
+      - Checklist PHP legado: laboratorio/checklist-php-legado.md
+  - Dashboard:
+      - Visão geral: dashboard/dashboard.md
+      - Frontend (React/Vite): dashboard/frontend.md
+      - Design system: dashboard/design-system.md
+      - API e sincronização: dashboard/api.md
       - Evidências: dashboard/evidencias.md
       - Workers: dashboard/workers.md
-  - Operação:
-      - Segurança: operacao/seguranca.md
-      - Checklist PHP legado: operacao/checklist-php-legado.md
   - Legal:
       - Aviso legal: legal/aviso-legal.md
       - Legal notice (EN): legal/legal-notice.en.md
@@ -44,6 +48,9 @@ nav:
 
 extra_css:
   - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/extra.js
 
 markdown_extensions:
   - tables

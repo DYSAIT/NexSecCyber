@@ -17,7 +17,7 @@ Ambiente Docker isolado com WSTG e ferramentas de pentest.
 - **Windows/AD:** `impacket-scripts` (`impacket-*`).
 - **Wordlists:** `seclists` em `/usr/share/seclists`.
 
-Comandos e exemplos em [ferramentas-extras.md](ferramentas-extras.md).
+Comandos e exemplos em [ferramentas.md](ferramentas.md). Navegador headless no host (fora do container): [Obscura Browser](obscura.md).
 
 ## Rede e segurança
 
@@ -27,4 +27,4 @@ Comandos e exemplos em [ferramentas-extras.md](ferramentas-extras.md).
 - `tools` não acessa `.env`, código ou `dashboard/`.
 - Variáveis obrigatórias no `.env`: `TARGET`, `DASHBOARD_PASSWORD` e `ZAP_API_KEY`.
 
-Detalhes em [`seguranca.md`](../operacao/seguranca.md).
+Detalhes em [`seguranca.md`](seguranca.md).
