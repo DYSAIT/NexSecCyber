@@ -141,6 +141,8 @@ Documentação online (MkDocs + GitHub Pages): <https://dysait.github.io/NexSecC
 
 Preview local: `pip install -r requirements-docs.txt && mkdocs serve`. O site é publicado pelo workflow `.github/workflows/pages.yml` a cada push em `main`; para adicionar uma página, crie o `.md` em `docs/` e registre no `nav` de `mkdocs.yml`.
 
+Para agentes de IA: [llms.txt](https://dysait.github.io/NexSecCyber/llms.txt) (índice por seção com URLs e resumos) e [llms-full.txt](https://dysait.github.io/NexSecCyber/llms-full.txt) (documentação completa consolidada em texto, com aviso legal no topo). Ambos são gerados no build pelo hook `hooks/llms.py`.
+
 - [Uso](docs/laboratorio/uso.md) — comandos do dia a dia e ZAP
 - [Serviços](docs/laboratorio/servicos.md) — serviços e ferramentas
 - [Segurança e hardening](docs/laboratorio/seguranca.md) — variáveis, login, ZAP, pinning, CI e avaliações

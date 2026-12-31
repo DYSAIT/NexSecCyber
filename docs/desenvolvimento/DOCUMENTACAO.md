@@ -26,6 +26,15 @@ Tema base `readthedocs` adaptado em `docs/stylesheets/extra.css` e `docs/javascr
 - **Home:** hero com CTAs e badges, links do GitHub e três painéis de seção; breadcrumbs/footer padrão simplificados.
 - **TOC responsivo:** índice lateral oculto até `1280px` para liberar largura do conteúdo.
 
+## Artefatos para LLMs
+
+O hook `hooks/llms.py` (`hooks` no `mkdocs.yml`) gera no build:
+
+- `site/llms.txt`: índice curto por seção com URLs e resumos das páginas publicadas.
+- `site/llms-full.txt`: documentação consolidada em texto, com o aviso legal no topo e os `.md` publicados na ordem do `nav`.
+
+Páginas fora do `nav` (como `docs/desenvolvimento/`) não entram nos artefatos. URLs publicadas: `https://dysait.github.io/NexSecCyber/llms.txt` e `https://dysait.github.io/NexSecCyber/llms-full.txt`.
+
 ## Validação
 
 ```bash
