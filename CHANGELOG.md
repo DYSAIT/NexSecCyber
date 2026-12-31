@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.8.0] - 2026-12-31
+- feat(targets): gerencia Target Workers no dashboard e aplica alvo ativo global no tools (7b7af43)
+- docs: atualiza CHANGELOG v0.7.0 (4759fd1)
+
 ## [v0.7.0] - 2026-12-31
 - fix(dashboard): remove projetos de workers excluídos no sync (7a5f259)
 - fix(dashboard): permite scroll na aba de evidências e documenta combinação do Obscura (96727be)
