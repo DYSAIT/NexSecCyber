@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.9.5] - 2026-12-31
+- docs(release): sincroniza develop e gera CHANGELOG no fluxo de release (eec2edc)
+- docs: atualiza CHANGELOG v0.9.4 (ae96b50)
+
 ## [v0.9.4] - 2026-12-31
 - docs(seguranca): documenta diretiva shellcheck em scripts sourced (4f63154)
 - fix(ci): adiciona diretiva shellcheck ao script sourced do tools (57b8389)
