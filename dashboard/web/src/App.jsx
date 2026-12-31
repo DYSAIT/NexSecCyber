@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TargetsModal from './TargetsModal.jsx';
 import Login from './components/Login.jsx';
 import FileModal from './components/FileModal.jsx';
-import NoteModal from './components/NoteModal.jsx';
 import FileGroups from './components/FileGroups.jsx';
 import Spark from './components/Spark.jsx';
 import FindingDescription from './components/FindingDescription.jsx';
@@ -10,6 +9,8 @@ import {
   SEV, SEV_RANK, SEV_LABEL, SEV_COLOR, ST_COLOR,
   fmtTime, toolLabel, toolOrder, fileTool, renderNote, readStored,
 } from './utils.js';
+
+const NoteModal = lazy(() => import('./components/NoteModal.jsx'));
 
 export default function App() {
   const [authed, setAuthed] = useState(null);
@@ -516,8 +517,10 @@ export default function App() {
                   <div className="list">
                     {currentFindings.length ? (
                       currentFindings.map((f) => (
-                        <article
+                        <button
                           key={f.id}
+                          type="button"
+                          aria-pressed={selectedFinding?.id === f.id}
                           className={`finding sev-${f.severity} ${selectedFinding?.id === f.id ? 'selected' : ''}`}
                           onClick={() => setSelected(f.id)}
                         >
@@ -534,7 +537,7 @@ export default function App() {
                             {f.cvss != null ? <span>CVSS {f.cvss}</span> : null}
                             <span>{f.evidence_count} evidência(s)</span>
                           </div>
-                        </article>
+                        </button>
                       ))
                     ) : (
                       <div className="empty">Nenhuma vulnerabilidade com esses filtros.</div>
@@ -646,14 +649,16 @@ export default function App() {
                 <div className="muted">vulnerabilidades abertas</div>
                 <div className="sev-strip">
                   {SEV.map((k) => (
-                    <div
+                    <button
                       key={k}
+                      type="button"
+                      aria-pressed={sevFilter === k}
                       className={`sev ${k} ${sevFilter === k ? 'active' : ''}`}
                       onClick={() => setSevFilter(sevFilter === k ? '' : k)}
                     >
                       <b>{sevCounts[k]}</b>
                       <small>{SEV_LABEL[k]}</small>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -767,16 +772,18 @@ export default function App() {
       ) : null}
       {fileModal ? <FileModal url={fileModal.url} title={fileModal.title} onClose={() => setFileModal(null)} /> : null}
       {noteModal ? (
-        <NoteModal
-          key={noteModal.history ? `h${noteModal.history.id}` : `f${noteModal.finding.id}`}
-          finding={noteModal.finding}
-          history={noteModal.history}
-          onClose={() => setNoteModal(null)}
-          onSaved={() => {
-            setNoteModal(null);
-            load(true);
-          }}
-        />
+        <Suspense fallback={<div className="modal"><div className="modal-box"><div className="empty">Carregando…</div></div></div>}>
+          <NoteModal
+            key={noteModal.history ? `h${noteModal.history.id}` : `f${noteModal.finding.id}`}
+            finding={noteModal.finding}
+            history={noteModal.history}
+            onClose={() => setNoteModal(null)}
+            onSaved={() => {
+              setNoteModal(null);
+              load(true);
+            }}
+          />
+        </Suspense>
       ) : null}
     </>
   );

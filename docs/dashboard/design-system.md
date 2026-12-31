@@ -69,7 +69,7 @@ Interface **light, soft e leve** por padrão, full screen (`100vw × 100vh`), im
 
 - Botão de tema (lua/sol) alterna claro/dark e salva em `localStorage` (`theme`); logos trocam junto.
 - Modais usam `role="dialog"`, `aria-modal` e `aria-label`; fecham com `Esc` e botões.
-- Controles têm `aria-label`/`title`; grupo de atividade usa `aria-expanded`.
+- Controles têm `aria-label`/`title`; grupo de atividade usa `aria-expanded`; itens de achado e chips de severidade são `<button>` com `aria-pressed`.
 - Contraste preservado nos dois temas; `--muted` é discreto por design e não deve ser reduzido.
 - Sem dependências visuais externas; interface funciona offline com assets embutidos.
 

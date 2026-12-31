@@ -83,6 +83,7 @@ Preferências e filtros são persistidos em `localStorage`: `search`, `worker`, 
 - `FindingDescription` separa `ACESSIBILIDADE [tags]: ...` e `DETALHE: ...` no campo `description`.
 - `AccessTags` converte as tags em badges suaves somente no detalhe; cores e labels vêm de `ACCESS_TAG` em `utils.js`.
 - `renderNote` exibe HTML sanitizado (`sanitizeNoteHtml`) ou Markdown legado; `noteToEditorHtml` reabre anotações no Quill.
+- `NoteModal` (e o CSS/JS do Quill) é carregado sob demanda via `React.lazy` + `Suspense`.
 - Whitelist de tags/atributos em `NOTE_TAGS`; links permitidos só `http(s)`, `mailto` ou `/`, com `target="_blank"` e `rel="noopener"`.
 
 ### Renderização de arquivos (`utils.js`)
