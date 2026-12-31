@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.5.0] - 2026-12-31
+- feat(dashboard): tema claro padrão, dark opcional e fix carregamento pós-login (e92240d)
+- docs: atualiza CHANGELOG v0.4.4 (971fd7a)
+
 ## [v0.4.4] - 2026-12-30
 - fix(dashboard): ignora placeholder do template em RELATORIO.md (8774864)
 - docs: atualiza CHANGELOG v0.4.3 (7237efd)
