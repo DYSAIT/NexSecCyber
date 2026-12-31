@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.6.7] - 2026-12-31
+- docs: add llms.txt artifacts to MkDocs build (22f757d)
+- docs: atualiza CHANGELOG v0.6.6 (435a2c4)
+
 ## [v0.6.6] - 2026-12-31
 - docs: add dashboard and lab sections, Laravel-style theme and Obscura docs (b83b777)
 - docs: atualiza CHANGELOG v0.6.5 (ff6b717)
